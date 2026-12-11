@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>떠먹AU 앱 시연</title>
+<meta name="claude:search" content="안산대학교 학생지원 앱 떠먹AU의 학생 앱과 관리자 앱을 가상 데이터로 재현해 나란히 놓은 자동 시연 화면입니다. 화살표 커서가 오늘의 꿀혜택, 취업 맞춤 정보, 장학 메뉴판, 동아리, 식당, AU 도우미를 누르고, 관리자 앱에서 장학금을 등록하면 학생 앱에 반영되는 흐름을 보여 줍니다. 단계 목록, 자막, 키보드 화살표로 한 단계씩 넘기는 프로토타입 데모입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE work: 학생 앱·관리자 앱 시연
+   IDEA 참고 사이트 시연처럼 실제 앱을 가상 데이터로 띄우고 화살표 커서가 클릭
+   PICTURE 1640×880 캔버스: 왼쪽 학생 휴대폰, 오른쪽 관리자 브라우저 창
+   COLOUR 어두운 시연 틀 #0f141b, 떠먹AU 주황 #FF6B10, 관리자 바탕 #F6F3EF
+   TYPE Noto Sans KR
+   LAYOUT 상단 제어 막대, 단계 목록, 캔버스 무대, 하단 자막 */
+:root{color-scheme:dark;--bg:#0f141b;--bar:#171e28;--ink:#e8edf3;--mut:#93a1b2;--acc:#FF8A3D;--line:#2a3544;--or:#FF6B10;--orbg:#FFF0E6;--dk:#1f1a17;--red:#e5484d}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;word-break:keep-all}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header.top{background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:15px;white-space:nowrap}
+.brand img{width:32px;height:32px}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctl a,.ctl button,.ctl select{appearance:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:#223044;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ctl .play{background:var(--acc);border-color:var(--acc);color:#2a1200}
+.ctl button:disabled{opacity:.5;cursor:default}
+.ctl label{font-size:12px;color:var(--mut)}
+#steps{list-style:none;margin:0;padding:8px max(14px,env(safe-area-inset-left,0px));display:flex;gap:6px;overflow-x:auto;background:var(--bar);border-bottom:1px solid var(--line);scrollbar-width:thin;flex:none}
+#steps li{flex:none;font-size:12.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+#steps li.g{color:#ffcf9e;border-color:transparent;cursor:default;padding-left:4px;padding-right:2px}
+#steps li b{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--line);color:var(--ink);font-size:11px;text-align:center;margin-right:6px}
+#steps li.done{color:var(--ink)}#steps li.done b{background:#2f6e4f}
+#steps li.on{color:#fff;border-color:var(--acc);background:#4a2a12}#steps li.on b{background:var(--acc);color:#2a1200}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+#app{position:absolute;left:50%;top:50%;width:1640px;height:880px;margin:-440px 0 0 -820px;transform-origin:center}
+.cap{flex:none;display:flex;gap:14px;align-items:center;background:var(--bar);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.cap .no{font-size:12px;font-weight:800;color:var(--acc);white-space:nowrap}
+.cap .t1{font-size:17px;font-weight:800}
+.cap .t2{font-size:13.5px;color:var(--mut);margin-top:2px}
+.cap .keys{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,15,24,.55);z-index:60}
+.start[hidden]{display:none}
+.start div{text-align:center}
+.start button{font:inherit;font-size:20px;font-weight:800;padding:16px 30px;border-radius:14px;border:0;background:var(--acc);color:#2a1200;cursor:pointer}
+.start p{margin:12px 0 0;color:#dbe5f2;font-size:14px}
+#cursor{position:absolute;left:-60px;top:-60px;width:34px;height:34px;z-index:70;pointer-events:none;transition:left .65s cubic-bezier(.3,.7,.3,1),top .65s cubic-bezier(.3,.7,.3,1)}
+#cursor.fast{transition:none}
+#cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#cursor .rip{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--or);opacity:0}
+#cursor.click .rip{animation:rip .5s ease-out}
+@keyframes rip{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.hl{outline:4px solid var(--red)!important;outline-offset:2px}
+.lbl{position:absolute;top:0;font-size:14px;font-weight:800;color:#cfd8e3;display:flex;gap:8px;align-items:center}
+.lbl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+/* 학생 휴대폰 */
+.phone,.win{color-scheme:light}
+.phone input,.win input,.win textarea{color:#222;background:#fff}
+.phone{position:absolute;left:30px;top:30px;width:400px;height:840px;border:10px solid #2A3E5A;border-radius:44px;overflow:hidden;background:#fff;color:#1d1d1f;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.uscr{position:absolute;left:0;right:0;top:0;bottom:62px;overflow-y:auto;scrollbar-width:none}
+.uscr::-webkit-scrollbar{display:none}
+.uh{position:sticky;top:0;z-index:5;background:#fff;height:54px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #eee}
+.uh .lg{font-size:22px;font-weight:900;letter-spacing:-1px;margin-right:auto}.uh .lg b{color:var(--or)}
+.uh .pill{font-size:12px;font-weight:700;border:1px solid #ddd;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.uh .pill.o{border:0;background:var(--orbg);color:#8a5a3c}
+.sync{position:sticky;top:54px;z-index:5;margin:0;background:#1f6feb;color:#fff;font-size:12.5px;font-weight:700;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.sync span{background:#fff;color:#1f6feb;border-radius:999px;padding:2px 10px;font-size:12px}
+.ub{padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.ub h2{margin:4px 0 0;font-size:24px;font-weight:900;letter-spacing:-.5px}
+.ub h3{margin:10px 0 0;font-size:17px;font-weight:800}
+.ub .ds{margin:0;font-size:13px;color:#666}
+.hero{background:var(--or);color:#fff;border-radius:20px;padding:18px 18px 16px}
+.hero small{font-size:12.5px;opacity:.9}.hero b{display:block;font-size:20px;line-height:1.35;margin:6px 0}.hero p{margin:0;font-size:12.5px;opacity:.92}
+.fc{display:flex;gap:12px;align-items:center;border:1px solid #e8e8e8;border-radius:14px;padding:12px;background:#fff;position:relative}
+.fc.dk{background:var(--dk);color:#fff;border-color:var(--dk)}
+.fc .ic{width:40px;height:40px;border-radius:10px;background:var(--orbg);color:#c2410c;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.fc.dk .ic{background:var(--or);color:#fff}
+.fc b{display:block;font-size:14.5px;line-height:1.35}.fc p{margin:2px 0 0;font-size:12px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.fc.dk p{color:#c8c0ba}
+.fc .dd2{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;color:#fff;background:var(--or);border-radius:999px;padding:2px 8px}
+.fc .dd2.g{background:#eee;color:#666}
+.new{font-size:10px;font-weight:900;color:#fff;background:#e5484d;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:2px}
+.road{background:var(--or);border-radius:20px;padding:14px;color:#fff}
+.road small{font-size:12.5px}
+.road .rw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.road .rw span{background:#ffe2cc;color:#8a3b10;border-radius:8px;text-align:center;font-size:11px;padding:5px 2px;line-height:1.3}
+.road .rw span.on{background:#fff;color:#c2410c;font-weight:800}
+.box{border:1px solid #e5e5e5;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.box label{font-size:12.5px;font-weight:700;color:#444}
+.ubtn{font:inherit;font-size:15px;font-weight:800;border:0;border-radius:12px;padding:12px;background:var(--or);color:#fff;cursor:pointer;width:100%}
+.ubtn.s{background:var(--orbg);color:#c2410c}
+.dd{position:relative}
+.dd>button{font:inherit;font-size:14px;width:100%;text-align:left;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:10px 32px 10px 12px;cursor:pointer;color:#222;position:relative}
+.dd>button::after{content:"▾";position:absolute;right:12px;top:10px;color:#777}
+.dd ul{position:absolute;left:0;right:0;top:100%;margin:3px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:20;display:none;max-height:220px;overflow:auto}
+.dd.open ul{display:block}
+.dd li{padding:8px 12px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.dd li:hover,.dd li.sel{background:var(--orbg);color:#c2410c;font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{font:inherit;font-size:13px;font-weight:700;border:1px solid #e0e0e0;border-radius:999px;padding:6px 12px;background:#fff;color:#333;cursor:pointer;white-space:nowrap;flex:none}
+.chip.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--orbg);border-radius:12px;padding:4px}
+.seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:none;padding:8px 4px;border-radius:9px;color:#6b4a35;cursor:pointer}
+.seg button.on{background:#fff;color:#222;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.srch{font:inherit;font-size:14px;width:100%;border:1px solid #ddd;border-radius:12px;padding:10px 12px}
+.mn{display:flex;justify-content:space-between;align-items:center;border:1px solid #e8e8e8;border-radius:12px;padding:10px 12px}
+.mn b{font-size:14px}.mn small{display:block;font-size:12px;color:#8a6a55}.mn span{font-weight:800}
+.like{font:inherit;font-size:12px;font-weight:700;border:0;background:var(--orbg);color:#c2410c;border-radius:999px;padding:2px 8px;cursor:pointer;margin-top:4px}
+.bar2{height:6px;background:var(--orbg);border-radius:3px;margin-top:6px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--or)}
+.rec{background:var(--or);color:#fff;border-radius:16px;padding:12px 14px}.rec small{font-size:12px}.rec b{display:block;font-size:18px;margin-top:2px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(7,1fr)}
+.tabbar button{font:inherit;font-size:11px;border:0;background:none;color:#444;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabbar button i{font-style:normal;font-size:17px;line-height:1;width:44px;height:26px;display:grid;place-items:center;border-radius:13px}
+.tabbar button.on{font-weight:800;color:#111}.tabbar button.on i{background:var(--or);color:#fff}
+.fab{position:absolute;right:12px;bottom:76px;width:52px;height:52px;border-radius:50%;background:var(--dk);color:#fff;border:0;font-size:22px;cursor:pointer;z-index:8;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.fab::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--or)}
+.botp{position:absolute;left:10px;right:10px;bottom:72px;top:120px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9;display:flex;flex-direction:column;overflow:hidden}
+.botp header{background:var(--dk);color:#fff;padding:12px 14px;font-weight:800;display:flex;justify-content:space-between}
+.botp header button{font:inherit;border:0;background:none;color:#fff;cursor:pointer;font-size:16px}
+.botp .msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5}
+.botp .m{max-width:85%;padding:9px 12px;border-radius:14px;background:#f2f2f2}
+.botp .m.me{align-self:flex-end;background:var(--or);color:#fff}
+.botp form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}
+.botp input{flex:1;font:inherit;font-size:14px;border:1px solid #ddd;border-radius:10px;padding:8px 10px}
+.botp form button{font:inherit;font-weight:800;border:0;border-radius:10px;background:var(--or);color:#fff;padding:0 14px;cursor:pointer}
+.utoast,.atoast{position:absolute;left:50%;transform:translateX(-50%);background:#1b2433;color:#fff;font-size:13.5px;padding:9px 16px;border-radius:999px;z-index:30;display:none;white-space:nowrap}
+.utoast{bottom:80px}.atoast{bottom:28px}
+.utoast.on,.atoast.on{display:block}
+/* 관리자 창 */
+.win{position:absolute;left:470px;top:30px;width:1150px;height:840px;border:2px solid #2A3E5A;border-radius:12px;overflow:hidden;background:#F6F3EF;color:#222;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:13.5px}
+.win .tb{height:30px;background:#E4EAF2;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:12px;color:#51647e}
+.win .tb i{width:10px;height:10px;border-radius:50%;background:#C2CFE0;display:block}
+.ahead{height:56px;background:#fff;border-bottom:1px solid #ece6df;display:flex;align-items:center;gap:10px;padding:0 18px}
+.ahead .au{width:34px;height:34px;border-radius:9px;background:var(--or);color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px}
+.ahead b{font-size:16px}.ahead b span{font-weight:400;color:#555}
+.ahead .sp{flex:1}
+.ahead .lk{font-size:12.5px;color:#555}
+.ahead .me{border:1px solid #e5e0da;border-radius:10px;padding:4px 12px;font-size:12px;line-height:1.3}.ahead .me b{font-size:13px;display:block}
+.abody{position:absolute;left:0;right:0;top:86px;bottom:0;display:flex}
+.aside{width:190px;background:#fff;border-right:1px solid #ece6df;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.aside small{font-size:11px;color:#888;margin:0 0 6px 8px}
+.aside button{font:inherit;font-size:14px;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;color:#333;display:flex;gap:10px;align-items:center}
+.aside button.on{background:#FFF0E3;color:#e2600b;font-weight:700}
+.aside .ft{margin-top:auto;font-size:11px;color:#777;line-height:1.6;padding:0 6px}
+.acont{flex:1;overflow-y:auto;padding:22px 26px 30px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.ah{display:flex;align-items:flex-end;gap:10px}
+.ah h1{margin:0;font-size:24px;font-weight:900}.ah p{margin:4px 0 0;font-size:12.5px;color:#666}
+.ah .sp{flex:1}
+.abtn{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:10px;padding:9px 14px;background:var(--or);color:#fff;cursor:pointer;white-space:nowrap}
+.abtn.w{background:#fff;color:#333;border:1px solid #ddd}
+.abtn.r{background:#fff;color:#e5484d;border:1px solid #f3c6c7}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.st{background:#fff;border:1px solid #ece6df;border-radius:14px;padding:14px}
+.st small{font-size:12.5px;font-weight:700;color:#555}.st b{display:block;font-size:30px;font-weight:900;margin:6px 0 2px}.st p{margin:0;font-size:12px;color:#777}
+.pn{background:#fff;border:1px solid #ece6df;border-radius:14px;overflow:hidden}
+.pn h4{margin:0;font-size:14.5px;padding:12px 16px;border-bottom:1px solid #f0ebe5;display:flex;justify-content:space-between}
+.pn h4 span{font-weight:400;font-size:12px;color:#777}
+.pn .li{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px}
+.pn .li .sp{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dbadge{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;border:1px solid #f3c6c7;color:#e5484d;background:#fff5f5}
+.dbadge.o{border-color:#f6d3a8;color:#c2410c;background:#fff8ef}.dbadge.g{border-color:#bfe6cf;color:#15803d;background:#effaf3}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#FFF0E3;color:#c2410c}
+.fbar{background:#fff;border:1px solid #ece6df;border-radius:14px;padding:12px;display:flex;gap:8px;align-items:center}
+.fbar .dd{width:160px;flex:none}.fbar .dd>button{font-size:13px;padding:8px 28px 8px 10px;border-radius:8px}
+.ain{font:inherit;font-size:13.5px;border:1px solid #ddd;border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.tbl th{background:#faf7f3;color:#555;font-size:12px;padding:9px 8px;text-align:left;border-bottom:1px solid #eee;white-space:nowrap}
+.tbl td{padding:9px 8px;border-bottom:1px solid #f1ede8;white-space:nowrap}
+.tbl tr.newrow td{background:#fff6ec}
+.st2{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e8f7ee;color:#15803d;border:1px solid #bfe6cf}
+.st2.x{background:#f1f1f1;color:#777;border-color:#ddd}.st2.u{background:#eef4ff;color:#1f5fbf;border-color:#cfe0ff}
+.vis{font:inherit;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 10px;cursor:pointer;background:#e8f7ee;color:#15803d;border:1px solid #bfe6cf}
+.vis.off{background:#f6f6f6;color:#999;border-color:#ddd}
+.form{background:#fff;border:1px solid #ece6df;border-radius:14px}
+.form h4{margin:0;padding:12px 18px;border-bottom:1px solid #f0ebe5;font-size:14.5px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;padding:14px 18px}
+.fg .w{grid-column:1/-1}
+.fg label{display:block;font-size:12.5px;font-weight:800;margin-bottom:5px}.fg label i{color:#e2600b;font-style:normal}
+.fg .dd>button{font-size:13.5px;padding:8px 28px 8px 10px;border-radius:8px}
+.fg textarea{font:inherit;font-size:13.5px;width:100%;border:1px solid #ddd;border-radius:8px;padding:8px 10px;min-height:56px;resize:none}
+.err{outline:2px solid #e5484d}
+.actbar{position:sticky;bottom:-30px;background:#fff;border-top:1px solid #eee;margin:0 -26px -30px;padding:12px 26px;display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:760px){.brand small,.cap .keys,.ctl label,#speed{display:none}.cap .t1{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#cursor{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><img src="img/logo.png" alt="안산대학교 로고"><div>떠먹AU 학생 앱 · 관리자 앱 시연<small>가상 데이터 · 2026-12-09 기준 · 실제 서버와 연결되지 않음</small></div></div>
+<div class="ctl">
+<a href="index.html">← 발표자료</a>
+<label for="speed">속도</label>
+<select id="speed"><option value="1.4">천천히</option><option value="1" selected>보통</option><option value="0.6">빠르게</option></select>
+<button id="bPlay" class="play" type="button">▶ 시연 시작</button>
+<button id="bPause" type="button">⏸ 일시정지</button>
+<button id="bReset" type="button">↺ 처음으로</button>
+</div>
+</header>
+<ol id="steps"></ol>
+<div id="stage">
+<div id="app">
+<div class="lbl" style="left:40px"><i style="background:#FF6B10"></i>학생 휴대폰 앱 · ddumeokau.cloud</div>
+<div class="lbl" style="left:480px"><i style="background:#4DB1FF"></i>관리자 앱 · ddumeokau.cloud/#/admin</div>
+<div class="phone" id="U"></div>
+<div class="win" id="A"></div>
+<div id="cursor"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="rip"></span></div>
+</div>
+<div class="start" id="startOv"><div><button id="bPlay2" type="button">▶ 시연 시작</button><p id="startTxt">학생 앱 둘러보기 → 관리자 앱에서 관리·등록 → 학생 앱에 반영</p></div></div>
+</div>
+<div class="cap"><div><div class="no" id="capNo">준비</div><div class="t1" id="capT1">학생 앱과 관리자 앱이 준비되었습니다</div><div class="t2" id="capT2">‘시연 시작’을 누르면 화살표가 두 앱을 직접 클릭하며 진행합니다. 화면의 이름·공고·숫자는 모두 가상입니다.</div></div><div class="keys">→ 다음 단계 · ← 이전 단계 · Space 일시정지</div></div>
+<script>
+{
+const $=id=>document.getElementById(id), app=$('app'), stage=$('stage'), cur=$('cursor');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const T='2026-12-09', day=s=>Math.round((Date.parse(s+'T00:00:00Z')-Date.parse(T+'T00:00:00Z'))/864e5);
+const dlab=s=>{const d=day(s);return d===0?'D-day':d>0?'D-'+d:'D+'+(-d)};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ── 가상 데이터 ── */
+const BASE={ver:1,
+jobs:[
+{id:9,co:'B병원',role:'간호사 (신규 졸업예정자)',field:'보건·간호',region:'경기 안산',type:'정규직',end:'2026-12-10',show:true},
+{id:8,co:'C치과의원',role:'치과위생사',field:'보건·간호',region:'경기 시흥',type:'정규직',end:'2026-12-05',show:true},
+{id:7,co:'A제조 (반월산단)',role:'생산관리 사무 신입',field:'경영·사무',region:'경기 안산',type:'정규직',end:'2026-12-12',show:true},
+{id:6,co:'D세무회계사무소',role:'세무회계 보조',field:'경영·사무',region:'경기 안산',type:'계약직',end:'2026-12-20',show:true},
+{id:5,co:'E소프트',role:'웹 퍼블리셔 인턴',field:'IT·소프트웨어',region:'경기 수원',type:'인턴',end:'2026-12-15',show:true},
+{id:4,co:'F호텔',role:'조리 신입',field:'조리·외식',region:'서울',type:'정규직',end:'2026-12-08',show:true},
+{id:3,co:'G어린이집',role:'보육교사',field:'유아·사회복지',region:'경기 안산',type:'정규직',end:'2026-12-18',show:true},
+{id:2,co:'H종합사회복지관',role:'사회복지사',field:'유아·사회복지',region:'경기 안산',type:'계약직',end:'2026-12-22',show:true},
+{id:1,co:'I요양병원',role:'간호조무사',field:'보건·간호',region:'경기 안산',type:'정규직',end:'2026-12-24',show:true}],
+progs:[{t:'1:1 진로·취업 상담',s:'대학일자리플러스센터 · 상시'},{t:'AI 모의면접',s:'온라인 상시 · 오늘 신청 가능'},{t:'이력서·자기소개서 클리닉',s:'12.16(수) 14:00 · 본관 2층'}],
+sch:[
+{id:1,name:'국가장학금 Ⅰ유형 (학생직접지원형)',where:'교외',cat:'국가',how:'신청',amt:'학기별 최대: 기초·차상위 전액 / 가 구간 300만원',start:'2026-11-20',end:'2027-01-07',show:true},
+{id:2,name:'다자녀 국가장학금',where:'교외',cat:'국가',how:'신청',amt:'학자금 지원구간·자녀 서열에 따라 차등',start:'2026-11-20',end:'2027-01-07',show:true},
+{id:3,name:'과수석 장학금',where:'교내',cat:'성적',how:'자동',amt:'수업료 전액 (등록금 한도)',show:true},
+{id:4,name:'성적우수 장학금',where:'교내',cat:'성적',how:'자동',amt:'성적 순위에 따라 수업료 일부',show:true},
+{id:5,name:'교내 근로장학금',where:'교내',cat:'근로',how:'신청',amt:'근로 시간만큼 시급 지급',start:'2027-02-10',end:'2027-02-20',show:true},
+{id:6,name:'국가근로장학금',where:'교외',cat:'근로',how:'신청',amt:'재단 공고 기준 시급 지급',start:'2027-01-05',end:'2027-01-20',show:true},
+{id:7,name:'봉사 장학금',where:'교내',cat:'봉사',how:'신청',amt:'봉사시간 기준 선발',start:'2026-11-01',end:'2026-11-30',show:true},
+{id:8,name:'마일리지 장학금',where:'교내',cat:'역량',how:'자동',amt:'AU-WINGS 누적마일리지 학과·학년별 2명',show:true},
+{id:9,name:'가계곤란 장학금',where:'교내',cat:'가계',how:'신청',amt:'가계 형편 심사 후 지급',start:'2026-09-01',end:'2026-09-30',show:true},
+{id:10,name:'보훈 장학금',where:'교내',cat:'보훈',how:'자동',amt:'수업료 전액',show:true},
+{id:11,name:'학생회 임원 장학금',where:'교내',cat:'봉사',how:'자동',amt:'수업료 일부',show:true},
+{id:12,name:'외국인 유학생 장학금',where:'교내',cat:'유학생',how:'자동',amt:'성적에 따라 수업료 일부',show:true}],
+clubs:[{n:'소리울',f:'공연',m:28,open:true},{n:'나눔손',f:'봉사',m:35,open:true},{n:'찰칵',f:'취미',m:19,open:true},{n:'AU게이머즈',f:'취미',m:42,open:true},{n:'무브',f:'공연',m:24,open:false},{n:'책갈피',f:'학술',m:12,open:true},{n:'함께걸음',f:'봉사',m:21,open:false}],
+council:[{t:'기말고사 응원 간식 배부',by:'총학생회',d:'2026-12-08'},{t:'정기 대의원총회',by:'대의원회',d:'2026-12-10'},{t:'겨울 특집 라디오 방송',by:'신문방송국',d:'2026-12-12'}],
+dining:[{n:'미뜨락 식당',c:[
+ {n:'꾸이한끼',k:'분식',rec:'떡볶이 세트 · 5,500원',m:[['떡볶이','분식',4000],['참치김밥','분식',3500],['라볶이','분식',5000]]},
+ {n:'한우사골마라탕',k:'중식',rec:'마라탕(기본) · 8,000원',m:[['마라탕','탕',8000],['마라샹궈','볶음',12000],['꿔바로우','튀김',9000]]},
+ {n:'송송돈까스',k:'양식',rec:'치즈돈까스 · 7,500원',m:[['등심돈까스','돈까스',7000],['치즈돈까스','돈까스',7500],['생선까스','돈까스',7000]]},
+ {n:'궁채',k:'한식',rec:'칡비빔냉면 · 7,000원',m:[['궁채비빔밥','비빔밥',7500],['돌솥비빔밥','비빔밥',7900],['알돌솥비빔밥','비빔밥',7900],['칡비빔냉면','냉면',7000]]}]},
+ {n:'예지관 식당',c:[{n:'천원의 아침밥',k:'조식',rec:'오늘 아침 · 1,000원',m:[['천원의 아침밥 (08:00~09:30)','조식',1000]]},{n:'백반',k:'한식',rec:'제육볶음 백반 · 6,000원',m:[['제육볶음 백반','백반',6000],['된장찌개 백반','백반',6000]]}]}],
+log:[{tag:'장학',t:'보훈 장학금',at:'2026-12-06 15:30'},{tag:'취업',t:'I요양병원 간호조무사',at:'2026-12-05 10:12'},{tag:'식단',t:'궁채 메뉴 43개',at:'2026-12-04 09:00'}]};
+let D, SNAP, S;
+const jOpen=j=>day(j.end)>=0;
+const sState=s=>!s.start?'auto':day(s.start)>0?'up':day(s.end)<0?'x':'open';
+function initState(){D=clone(BASE);SNAP=clone(D);S={open:'',u:{tab:'today',jf:'보건·간호',jg:'2학년',jr:'경기 안산',jshow:false,diag:false,dsel:'',q:'',seg:'전체',club:'전체',r:0,c:3,like:{},bot:false,bq:'',chat:[],newId:0},a:{page:'dash',jq:'',jfq:'',jfield:'전체',jstat:'전체',form:null,newId:0,err:[]}}}
+
+/* ── 공용 드롭다운 ── */
+function dd(id,val,opts,ph){return `<div class="dd${S.open===id?' open':''}" id="${id}"><button type="button" data-dd="${id}">${esc(val||ph||'선택하세요')}</button><ul>${opts.map(o=>`<li data-ddv="${id}" data-v="${esc(o)}" class="${o===val?'sel':''}">${esc(o)}</li>`).join('')}</ul></div>`}
+
+/* ── 학생 앱 ── */
+const TABS=[['today','오늘','⌂'],['job','취업','▣'],['sch','장학금','🎓'],['club','동아리','☺'],['council','학생회','📣'],['dining','식당','🍴'],['more','더보기','⋯']];
+function uFeed(){
+ const V=SNAP,openS=V.sch.filter(s=>s.show&&s.how==='신청'&&sState(s)==='open').sort((a,b)=>day(a.end)-day(b.end));
+ const openJ=V.jobs.filter(j=>j.show&&jOpen(j)).sort((a,b)=>day(a.end)-day(b.end));
+ return {openS,openJ};
+}
+function renderU(){
+ const u=S.u,V=SNAP,el=$('U'),old=el.querySelector('.uscr'),top=old?old.scrollTop:0;
+ const pending=D.ver!==SNAP.ver;
+ let b='';
+ if(u.tab==='today'){const {openS,openJ}=uFeed();const nw=V.sch.find(s=>s.id===u.newId);
+  b=`<div class="hero" id="u-hero"><small>12월 9일 · 오늘의 꿀혜택</small><b>지금 신청 가능한 장학금 ${openS.length}개, 채용공고 ${openJ.length}건이 기다려요</b><p>장학부터 취업까지, 놓치기 전에 눌러서 확인해 보세요</p></div>
+  <h3>오늘의 꿀혜택</h3><div id="u-feed" style="display:flex;flex-direction:column;gap:10px">
+  ${nw?`<div class="fc" id="u-newfeed" style="border-color:#e5484d"><span class="ic">장학</span><div><b><span class="new">NEW</span>${esc(nw.name)}</b><p>방금 등록 · ${esc(nw.amt)}</p></div></div>`:''}
+  ${(f1=>f1?`<div class="fc"><span class="ic">장학</span><div><b>${dlab(f1.end)} ${esc(f1.name)}</b><p>${f1.end.slice(5).replace('-','월 ')}일 마감 · ${esc(f1.amt)}</p></div></div>`:'')(openS.find(s=>s.id!==u.newId))}
+  ${openJ[0]?`<div class="fc dk"><span class="ic">취업</span><div><b>인기 채용 ${dlab(openJ[0].end)} ${esc(openJ[0].role)}</b><p>${esc(openJ[0].co)} · ${esc(openJ[0].region)} · 학과를 고르면 맞춤으로</p></div></div>`:''}
+  <div class="fc dk"><span class="ic">취업</span><div><b>AI 모의면접 오늘 신청 가능</b><p>대학일자리플러스센터 · 온라인 상시</p></div></div>
+  <div class="fc"><span class="ic">식당</span><div><b>천원의 아침밥 08:00~09:30</b><p>예지관 식당 · 학생증 지참 · 선착순</p></div></div>
+  <div class="fc"><span class="ic">학생회</span><div><b>${esc(V.council[0].t)}</b><p>${esc(V.council[0].by)} · ${V.council[0].d.slice(5).replace('-','.')}</p></div></div></div>`;
+ }else if(u.tab==='job'){
+  const res=V.jobs.filter(j=>j.show&&jOpen(j)&&j.field===u.jf&&(u.jr==='전체'||j.region===u.jr));
+  const tip={'1학년':'진로 탐색 · 전공 관련 자격증 알아보기','2학년':'이력서 작성 · 현장실습 · 자격증 취득','3학년':'지원서 제출 · 모의면접 · 채용 박람회'}[u.jg]||'';
+  b=`<h2>나만의 취업정보</h2><p class="ds">대학일자리플러스센터와 함께, 입학부터 졸업 후까지</p>
+  <div class="road"><small>나의 취업지원 로드맵 · ${u.jshow?2:0}/5 단계</small><div class="rw">${['내 프로필','맞춤 공고','준비 코칭','센터 상담','지원 관리'].map((x,i)=>`<span class="${u.jshow&&i<2?'on':''}">${i+1}<br>${x}</span>`).join('')}</div><small>${u.jshow?'맞춤 공고를 확인했어요':'관심 분야부터 골라 보세요'}</small></div>
+  <div class="box"><b style="font-size:15px">3가지만 알려 주세요</b>
+  <label>관심 분야 (전공 계열)</label>${dd('u-jf',u.jf,['보건·간호','경영·사무','IT·소프트웨어','조리·외식','유아·사회복지'])}
+  <label>학년</label>${dd('u-jg',u.jg,['1학년','2학년','3학년'])}
+  <label>희망 지역</label>${dd('u-jr',u.jr,['경기 안산','경기 시흥','경기 수원','서울','전체'])}
+  <button class="ubtn" type="button" data-a="jshow">맞춤 정보 보기</button>
+  <p class="ds" style="font-size:11.5px">실제 운영 시 학사정보시스템 로그인으로 학과·학년이 자동 입력됩니다.</p></div>
+  ${u.jshow?`<div id="u-jres" style="display:flex;flex-direction:column;gap:10px"><h3>${esc(u.jf)} · ${esc(u.jr)} 맞춤 공고 ${res.length}건</h3>
+  ${res.map(j=>`<div class="fc"><span class="ic">취업</span><div><b>${esc(j.co)} · ${esc(j.role)}</b><p>${esc(j.region)} · ${esc(j.type)}</p></div><span class="dd2">${dlab(j.end)}</span></div>`).join('')||'<p class="ds">조건에 맞는 공고가 없어요. 지역을 ‘전체’로 바꿔 보세요.</p>'}
+  <div class="fc" style="background:#fffaf5"><span class="ic">${u.jg[0]}학년</span><div><b>${u.jg} 체크리스트</b><p style="white-space:normal">${tip}</p></div></div></div>`:''}
+  <h3>대학일자리플러스센터 프로그램</h3>${V.progs.map(p=>`<div class="fc"><span class="ic">센터</span><div><b>${esc(p.t)}</b><p>${esc(p.s)}</p></div></div>`).join('')}`;
+ }else if(u.tab==='sch'){
+  const vis=V.sch.filter(s=>s.show),open=vis.filter(s=>s.how==='신청'&&sState(s)==='open').sort((a,b)=>day(a.end)-day(b.end));
+  const map={'성적이 좋아요':['성적'],'일하면서 받고 싶어요':['근로'],'등록금이 부담돼요':['국가','가계'],'봉사·활동을 했어요':['봉사','역량']};
+  const dres=u.dsel?vis.filter(s=>map[u.dsel].includes(s.cat)):[];
+  b=`<h2>장학 메뉴판</h2><p class="ds">우리 학교 장학금 ${vis.length}개 · 장학명을 누르면 대상·금액·신청방법이 나와요</p>
+  <h3>지금 신청 중</h3><div id="u-open" style="display:flex;flex-direction:column;gap:10px">${open.map(s=>`<div class="fc${s.id===u.newId?' isnew':''}" ${s.id===u.newId?'id="u-newsch" style="border-color:#e5484d"':''}><span class="ic">${esc(s.cat)}</span><div><b>${s.id===u.newId?'<span class="new">NEW</span>':''}${esc(s.name)}</b><p>${esc(s.amt)}</p></div><span class="dd2">${dlab(s.end)}</span></div>`).join('')}</div>
+  <h3>3초 장학 진단</h3><button class="ubtn s" type="button" data-a="diag" id="u-diag">내 상황에 맞는 장학금 찾기</button>
+  ${u.diag?`<div class="box" id="u-dbox"><b style="font-size:14px">나에게 해당하는 것을 골라 주세요</b><div class="chips" style="flex-wrap:wrap">${Object.keys(map).map(k=>`<button class="chip${u.dsel===k?' on':''}" type="button" data-a="dsel" data-v="${k}">${k}</button>`).join('')}</div>
+  ${u.dsel?`<div id="u-dres" style="display:flex;flex-direction:column;gap:8px">${dres.map(s=>`<div class="mn"><div><b>${esc(s.name)}</b><small>${s.how==='자동'?'자동으로 받는 장학':'신청해야 받는 장학'} · ${esc(s.where)}</small></div><span class="tag">${s.how==='자동'?'자동':sState(s)==='open'?'신청 중':sState(s)==='up'?'예정':'마감'}</span></div>`).join('')}</div>`:''}</div>`:''}
+  <h3>전체 장학 메뉴</h3><input class="srch" id="u-q" placeholder="장학명·대상 검색 (예: 성적, 근로)" value="${esc(u.q)}">
+  <div class="seg">${['전체','신청해야 받는','자동으로 받는'].map(x=>`<button type="button" class="${u.seg===x?'on':''}" data-a="seg" data-v="${x}">${x}</button>`).join('')}</div>
+  <div id="u-slist" style="display:flex;flex-direction:column;gap:8px">${schList()}</div>`;
+ }else if(u.tab==='club'){
+  const L=V.clubs.filter(c=>u.club==='전체'||c.f===u.club);
+  b=`<h2>동아리</h2><p class="ds">새로 만들거나, 다시 등록하거나, 가입하거나</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="ubtn" type="button" data-a="utoast" data-v="신규 개설 신청서가 열립니다 (시연)">＋ 신규 개설</button><button class="ubtn s" type="button" data-a="utoast" data-v="재등록 신청서가 열립니다 (시연)">↻ 재등록</button></div>
+  <h3>개설된 동아리</h3><div class="chips">${['전체','공연','봉사','취미','학술'].map(x=>`<button class="chip${u.club===x?' on':''}" type="button" data-a="club" data-v="${x}">${x}</button>`).join('')}</div>
+  <div id="u-clist" style="display:flex;flex-direction:column;gap:10px">${L.map(c=>`<div class="fc"><span class="ic">${esc(c.n[0])}</span><div style="flex:1"><b>${esc(c.n)}</b><p>${c.f} · 회원 ${c.m}명</p><div class="bar2"><i style="width:${Math.min(100,c.m/45*100)}%"></i></div></div><span class="dd2${c.open?'':' g'}">${c.open?'모집중':'모집마감'}</span></div>`).join('')}</div>`;
+ }else if(u.tab==='council'){
+  b=`<h2>학생회</h2><p class="ds">자치기구 소식과 공지를 모았어요</p>${V.council.map(c=>`<div class="fc"><span class="ic">학생회</span><div><b>${esc(c.t)}</b><p>${esc(c.by)} · ${c.d.slice(5).replace('-','.')}</p></div><span class="dd2${day(c.d)<0?' g':''}">${day(c.d)<0?'종료':dlab(c.d)}</span></div>`).join('')}`;
+ }else if(u.tab==='dining'){
+  const R=V.dining[u.r],C=R.c[Math.min(u.c,R.c.length-1)],prices=C.m.map(m=>m[2]);
+  b=`<h2>식당</h2><p class="ds">오늘 뭐 먹지? 메뉴와 가격을 한 번에</p>
+  <div class="seg">${V.dining.map((r,i)=>`<button type="button" class="${u.r===i?'on':''}" data-a="rest" data-v="${i}">${r.n}</button>`).join('')}</div>
+  <div class="chips" id="u-corners">${R.c.map((c,i)=>`<button class="chip${C===c?' on':''}" type="button" data-a="corner" data-v="${i}">${i+1}. ${esc(c.n)}</button>`).join('')}</div>
+  <div class="fc"><span class="ic" style="font-size:16px">${R.c.indexOf(C)+1}</span><div><b>${esc(C.n)} <span class="tag">${esc(C.k)}</span></b><p>메뉴 ${C.m.length}개 · ${Math.min(...prices).toLocaleString()}원~${Math.max(...prices).toLocaleString()}원</p></div></div>
+  <div class="rec" id="u-rec"><small>오늘의 추천 메뉴</small><b>${esc(C.rec)}</b></div>
+  <p class="ds">${C.m.length}개 메뉴</p><div id="u-menu" style="display:flex;flex-direction:column;gap:8px">${C.m.map((m,i)=>{const k=C.n+i;return `<div class="mn"><div><b>${esc(m[0])}</b><small>${esc(m[1])}</small></div><div style="text-align:right"><span>${m[2].toLocaleString()}원</span><br><button class="like" type="button" data-a="like" data-v="${esc(k)}">👍 ${u.like[k]||0}</button></div></div>`}).join('')}</div>`;
+ }
+ el.innerHTML=`<div class="uscr"><div class="uh"><span class="lg"><b>떠먹</b>AU</span><span class="pill">ⓘ 정보 출처</span><span class="pill o">시범 운영</span></div>
+ ${pending?`<p class="sync" id="u-sync" data-a="sync">새 정보가 있어요 · 자동 갱신(약 30초) <span>지금 반영</span></p>`:''}
+ <div class="ub">${b}</div></div>
+ <nav class="tabbar">${TABS.map(t=>`<button type="button" id="ut-${t[0]}" class="${u.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><i>${t[2]}</i>${t[1]}</button>`).join('')}</nav>
+ <button class="fab" id="u-fab" type="button" data-a="bot" aria-label="AU 도우미">🤖</button>
+ ${u.bot?`<div class="botp" id="u-botp"><header>AU 도우미<button type="button" data-a="botx" aria-label="닫기">✕</button></header><div class="msgs" id="u-msgs"><div class="m">무엇이 궁금하세요? 장학금, 채용, 식당 등 무엇이든 물어보세요.</div>${u.chat.map(m=>`<div class="m${m.me?' me':''}">${m.html}</div>`).join('')}</div><form id="u-botf"><input id="u-bq" placeholder="질문을 입력하세요" value="${esc(u.bq)}" autocomplete="off"><button type="submit" id="u-bsend">보내기</button></form></div>`:''}
+ <div class="utoast" id="utoast"></div>`;
+ const n=el.querySelector('.uscr');if(n)n.scrollTop=S._keepTop?top:0;S._keepTop=true;
+}
+function schList(){
+ const u=S.u,q=u.q.trim();
+ const L=SNAP.sch.filter(s=>s.show&&(u.seg==='전체'||(u.seg==='자동으로 받는'?s.how==='자동':s.how==='신청'))&&(!q||(s.name+s.cat+s.amt).includes(q)));
+ return `<p class="ds">${L.length}개</p>`+L.map(s=>`<div class="mn"><div><b>${s.id===u.newId?'<span class="new">NEW</span>':''}${esc(s.name)}</b><small>${esc(s.amt)}</small></div><span class="tag">${s.how==='자동'?'자동 선발':sState(s)==='open'?dlab(s.end):sState(s)==='up'?'예정':'마감'}</span></div>`).join('');
+}
+function botAnswer(q){
+ const V=SNAP;let L=[];
+ if(/근로/.test(q))L=V.sch.filter(s=>s.show&&s.cat==='근로').map(s=>`<b>${esc(s.name)}</b> · ${s.start?s.start.slice(5).replace('-','.')+'~'+s.end.slice(5).replace('-','.'):'상시'}`);
+ else if(/장학/.test(q))L=V.sch.filter(s=>s.show&&sState(s)==='open').map(s=>`<b>${esc(s.name)}</b> · ${dlab(s.end)}`);
+ else if(/채용|취업|간호/.test(q))L=V.jobs.filter(j=>j.show&&jOpen(j)).slice(0,3).map(j=>`<b>${esc(j.co)}</b> ${esc(j.role)} · ${dlab(j.end)}`);
+ else if(/식당|밥|메뉴|아침/.test(q))L=['<b>천원의 아침밥</b> · 예지관 08:00~09:30','<b>오늘의 추천</b> · 궁채 칡비빔냉면 7,000원'];
+ return L.length?`이렇게 찾았어요.<br>${L.join('<br>')}<br><span style="color:#8a6a55;font-size:12px">출처: 대학 홈페이지·한국장학재단 공고 (원문 확인)</span>`:'관련 정보를 찾지 못했어요. 장학금·채용·식당처럼 물어봐 주세요.';
+}
+
+/* ── 관리자 앱 ── */
+const AMENU=[['dash','대시보드','▦'],['jobs','취업 관리','▣'],['sch','장학 관리','🎓'],['club','동아리 관리','☺'],['council','학생회 관리','📣'],['dining','식단 관리','🍴']];
+function renderA(){
+ const a=S.a,el=$('A'),old=el.querySelector('.acont'),top=old?old.scrollTop:0;
+ let c='';
+ const openJ=D.jobs.filter(jOpen),openS=D.sch.filter(s=>s.how==='신청'&&sState(s)==='open'),menuN=D.dining.reduce((s,r)=>s+r.c.reduce((t,x)=>t+x.m.length,0),0);
+ if(a.page==='dash'){
+  c=`<div class="ah"><div><h1>대시보드</h1><p>${T} 기준 · 학생 앱에 노출 중인 정보를 한눈에 확인합니다.</p></div><span class="sp"></span><button class="abtn w" type="button" data-a="atoast" data-v="최신 데이터를 불러왔습니다">↻ 새로고침</button><button class="abtn" type="button" data-a="newsch">＋ 장학금 등록</button><button class="abtn" type="button" data-a="atoast" data-v="시연에서는 장학금 등록을 보여 드립니다">＋ 채용공고 등록</button></div>
+  <div class="stats" id="a-stats"><div class="st"><small>채용공고</small><b>${openJ.length}</b><p>모집 중 / 전체 ${D.jobs.length}건 · 프로그램 ${D.progs.length}</p></div><div class="st"><small>장학금</small><b>${openS.length}</b><p>신청 중 / 전체 ${D.sch.length}건</p></div><div class="st"><small>동아리</small><b>${D.clubs.filter(x=>x.open).length}</b><p>모집 중 / 전체 ${D.clubs.length}개</p></div><div class="st"><small>학생회</small><b>${D.council.length}</b><p>자치기구 소식</p></div><div class="st"><small>식단 메뉴</small><b>${menuN}</b><p>판매 중 · ${D.dining.reduce((s,r)=>s+r.c.length,0)}개 코너</p></div></div>
+  <div class="g2"><div class="pn"><h4>마감 임박 채용공고 (2주 이내)<span>전체 보기</span></h4>${openJ.filter(j=>day(j.end)<=14).sort((x,y)=>day(x.end)-day(y.end)).map(j=>`<div class="li"><b>${esc(j.co)}</b> · ${esc(j.role)}<span class="sp"></span>${j.end}<span class="dbadge${day(j.end)>3?' o':''}">${dlab(j.end)}</span></div>`).join('')}</div>
+  <div class="pn"><h4>신청 중인 장학금<span>전체 보기</span></h4>${openS.map(s=>`<div class="li"><b>${esc(s.name)}</b> · ${s.where}<span class="sp"></span>~${s.end}<span class="dbadge g">${dlab(s.end)}</span></div>`).join('')}</div></div>
+  <div class="pn" id="a-log"><h4>최근 수정한 항목<span>노출 · 숨김 · 등록 기록</span></h4>${D.log.slice(0,5).map(l=>`<div class="li"><span class="tag">${l.tag}</span>${esc(l.t)}<span class="sp"></span>${l.at}</div>`).join('')}</div>`;
+ }else if(a.page==='jobs'){
+  const L=D.jobs.filter(j=>(!a.jfq||(j.co+j.role+j.region).includes(a.jfq))&&(a.jfield==='전체'||j.field===a.jfield)&&(a.jstat==='전체'||(a.jstat==='모집 중')===jOpen(j)));
+  c=`<div class="ah"><div><h1>취업 관리</h1><p>대학일자리플러스센터 추천채용과 고용24 공공 채용정보를 관리합니다.</p></div><span class="sp"></span><button class="abtn" type="button" data-a="atoast" data-v="시연에서는 장학금 등록을 보여 드립니다">＋ 채용공고 등록</button></div>
+  <div class="fbar"><input class="ain" id="a-jq" placeholder="기업명 · 직무 · 지역 검색" value="${esc(a.jq)}">${dd('a-jfield',a.jfield==='전체'?'직무 분야: 전체':a.jfield,['전체','보건·간호','경영·사무','IT·소프트웨어','조리·외식','유아·사회복지'])}${dd('a-jstat',a.jstat==='전체'?'모집 상태: 전체':a.jstat,['전체','모집 중','마감'])}<button class="abtn" type="button" id="a-jgo" data-a="jsearch">검색</button></div>
+  <div class="pn"><h4>전체 <span style="color:#e2600b;font-weight:800;font-size:14.5px;margin-right:auto;margin-left:4px">${L.length}</span>건<span>노출을 누르면 학생 앱에서 숨기거나 다시 보입니다</span></h4>
+  <table class="tbl" id="a-jtbl"><tr><th>번호</th><th>기업명</th><th>모집 직무</th><th>분야</th><th>지역</th><th>형태</th><th>마감일</th><th>상태</th><th>노출</th></tr>
+  ${L.map(j=>`<tr id="a-j${j.id}"><td>${j.id}</td><td><b>${esc(j.co)}</b></td><td>${esc(j.role)}</td><td>${j.field}</td><td>${j.region}</td><td>${j.type}</td><td>${j.end} <b style="color:${jOpen(j)?'#e5484d':'#888'};font-size:11.5px">${dlab(j.end)}</b></td><td><span class="st2${jOpen(j)?'':' x'}">${jOpen(j)?'모집 중':'마감'}</span></td><td><button class="vis${j.show?'':' off'}" type="button" data-a="jvis" data-v="${j.id}">${j.show?'노출':'숨김'}</button></td></tr>`).join('')}</table></div>`;
+ }else if(a.page==='sch'){
+  c=`<div class="ah"><div><h1>장학 관리</h1><p>교내·교외 장학금을 등록하고 신청 기간과 노출 여부를 관리합니다.</p></div><span class="sp"></span><button class="abtn" type="button" id="a-newsch" data-a="newsch">＋ 장학금 등록</button></div>
+  <div class="pn"><h4>전체 ${D.sch.length}건<span>등록하면 학생 앱 장학 메뉴판에 반영됩니다</span></h4><table class="tbl" id="a-stbl"><tr><th>장학금명</th><th>교내/교외</th><th>분류</th><th>선발</th><th>신청 기간</th><th>상태</th><th>노출</th></tr>
+  ${D.sch.slice().sort((x,y)=>(y.id===a.newId)-(x.id===a.newId)).map(s=>{const st=sState(s);return `<tr class="${s.id===a.newId?'newrow':''}" ${s.id===a.newId?'id="a-newrow"':''}><td><b>${s.id===a.newId?'<span class="new">NEW</span>':''}${esc(s.name)}</b></td><td>${s.where}</td><td>${esc(s.cat)}</td><td>${s.how}</td><td>${s.start?s.start+' ~ '+s.end:'상시 (자동 선발)'}</td><td><span class="st2${st==='x'?' x':st==='up'?' u':''}">${st==='open'?'신청 중':st==='up'?'예정':st==='x'?'마감':'자동'}</span></td><td><button class="vis${s.show?'':' off'}" type="button" data-a="svis" data-v="${s.id}">${s.show?'노출':'숨김'}</button></td></tr>`}).join('')}</table></div>`;
+ }else if(a.page==='form'){
+  const f=a.form,er=k=>a.err.includes(k)?' err':'';
+  c=`<div><p style="margin:0;font-size:12.5px;color:#666;cursor:pointer" data-a="apage" data-v="sch">‹ 목록으로</p><div class="ah"><div><h1>장학금 등록</h1><p><span style="color:#e2600b">*</span> 표시는 꼭 입력해야 하는 칸입니다.</p></div></div></div>
+  <div class="form"><h4>기본 정보</h4><div class="fg">
+  <div><label>장학금명<i>*</i></label><input class="ain${er('name')}" id="f-name" data-f="name" placeholder="예: 과수석 장학금" value="${esc(f.name)}"></div>
+  <div><label>교내/교외<i>*</i></label>${dd('f-where',f.where,['교내','교외'])}</div>
+  <div class="${er('cat')}"><label>분류<i>*</i></label>${dd('f-cat',f.cat,['국가','성적','근로','봉사','가계','역량'])}</div>
+  <div class="${er('how')}"><label>선발 방식<i>*</i></label>${dd('f-how',f.how,['신청','자동'])}</div>
+  <div><label>대상 학년</label><input class="ain" data-f="grade" value="${esc(f.grade)}"></div>
+  <div><label>문의처</label><input class="ain" data-f="tel" placeholder="예: 학생성공처" value="${esc(f.tel)}"></div>
+  <div class="w"><label>지원 금액<i>*</i></label><input class="ain${er('amt')}" id="f-amt" data-f="amt" placeholder="예: 수업료 전액" value="${esc(f.amt)}"></div></div></div>
+  <div class="form"><h4>신청 기간</h4><div class="fg"><div><label>신청 시작일</label><input class="ain" id="f-start" data-f="start" value="${esc(f.start)}"></div><div><label>신청 마감일</label><input class="ain" id="f-end" data-f="end" value="${esc(f.end)}"></div></div></div>
+  <div class="actbar"><button class="abtn w" type="button" data-a="apage" data-v="sch">취소</button><button class="abtn" type="button" id="f-save" data-a="save">💾 등록하기</button></div>`;
+ }else if(a.page==='club'){
+  c=`<div class="ah"><div><h1>동아리 관리</h1><p>앱으로 받은 신규 개설·재등록 신청과 모집 상태를 관리합니다.</p></div></div><div class="pn"><table class="tbl"><tr><th>동아리</th><th>분야</th><th>회원</th><th>모집 상태</th></tr>${D.clubs.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.f}</td><td>${x.m}명</td><td><span class="st2${x.open?'':' x'}">${x.open?'모집 중':'마감'}</span></td></tr>`).join('')}</table></div>`;
+ }else if(a.page==='council'){
+  c=`<div class="ah"><div><h1>학생회 관리</h1><p>각 자치기구가 등록한 소식을 확인하고 게시합니다.</p></div></div><div class="pn"><table class="tbl"><tr><th>소식</th><th>자치기구</th><th>일자</th></tr>${D.council.map(x=>`<tr><td><b>${esc(x.t)}</b></td><td>${x.by}</td><td>${x.d}</td></tr>`).join('')}</table></div>`;
+ }else{
+  c=`<div class="ah"><div><h1>식단 관리</h1><p>운영업체의 주간 식단·단가·할인을 코너별로 관리합니다.</p></div></div><div class="pn"><table class="tbl"><tr><th>식당</th><th>코너</th><th>메뉴 수</th><th>오늘의 추천</th></tr>${D.dining.flatMap(r=>r.c.map(x=>`<tr><td>${r.n}</td><td><b>${esc(x.n)}</b></td><td>${x.m.length}개</td><td>${esc(x.rec)}</td></tr>`)).join('')}</table></div>`;
+ }
+ const pg=a.page==='form'?'sch':a.page;
+ el.innerHTML=`<div class="tb"><i></i><i></i><i></i><span style="margin-left:8px">ddumeokau.cloud/#/admin</span></div>
+ <div class="ahead"><span class="au">AU</span><b>떠먹AU <span>관리자</span></b><span class="sp"></span><span class="lk">↗ 학생 앱 보기</span><span class="me"><b>관리자</b>학생성공처</span></div>
+ <div class="abody"><aside class="aside"><small>메뉴</small>${AMENU.map(m=>`<button type="button" id="am-${m[0]}" class="${pg===m[0]?'on':''}" data-a="apage" data-v="${m[0]}"><span>${m[2]}</span>${m[1]}</button>`).join('')}<p class="ft">규정·지침에 맞게 등록해 주세요. 숨김 처리하면 학생 앱 API에서 빠집니다.</p></aside><div class="acont" id="a-cont">${c}</div></div>
+ <div class="atoast" id="atoast"></div>`;
+ const n=el.querySelector('.acont');if(n)n.scrollTop=S._keepTopA?top:0;S._keepTopA=true;
+}
+function render(){renderU();renderA()}
+function toast(id,t){const e=$(id);if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast[id]);toast[id]=setTimeout(()=>{const x=$(id);if(x)x.classList.remove('on')},2400)}
+function stamp(tag,t){D.log.unshift({tag,t,at:'방금'});D.ver++}
+
+/* ── 조작 (사람이 눌러도, 시연이 눌러도 같은 동작) ── */
+app.addEventListener('click',e=>{
+ const t=e.target;
+ const db=t.closest('[data-dd]');if(db){S.open=S.open===db.dataset.dd?'':db.dataset.dd;S._keepTop=S._keepTopA=true;render();return}
+ const op=t.closest('[data-ddv]');if(op){const id=op.dataset.ddv,v=op.dataset.v;
+  ({'u-jf':()=>{S.u.jf=v;S.u.jshow=false},'u-jg':()=>{S.u.jg=v},'u-jr':()=>{S.u.jr=v;S.u.jshow=false},'a-jfield':()=>{S.a.jfield=v},'a-jstat':()=>{S.a.jstat=v},'f-where':()=>{S.a.form.where=v},'f-cat':()=>{S.a.form.cat=v},'f-how':()=>{S.a.form.how=v}})[id]();
+  S.open='';render();return}
+ if(S.open&&!t.closest('.dd')){S.open='';render()}
+ const x=t.closest('[data-a]');if(!x)return;const a=x.dataset.a,v=x.dataset.v,u=S.u,A=S.a;
+ const act={
+  tab:()=>{if(v==='more'){toast('utoast','더보기: 정보 출처·문의처 (시연)');return}SNAP=clone(D);u.tab=v;u.bot=false;S._keepTop=false},
+  sync:()=>{SNAP=clone(D);toast('utoast','최신 정보로 바뀌었어요')},
+  jshow:()=>{u.jshow=true},
+  diag:()=>{u.diag=!u.diag;if(!u.diag)u.dsel=''},
+  dsel:()=>{u.dsel=v},seg:()=>{u.seg=v},club:()=>{u.club=v},
+  rest:()=>{u.r=+v;u.c=0},corner:()=>{u.c=+v},
+  like:()=>{u.like[v]=(u.like[v]||0)+1},
+  utoast:()=>{toast('utoast',v);return 1},
+  bot:()=>{u.bot=!u.bot},botx:()=>{u.bot=false},
+  apage:()=>{A.page=v;A.err=[];S._keepTopA=false;if(v!=='form')A.form=A.form&&v==='sch'?null:A.form},
+  atoast:()=>{toast('atoast',v);return 1},
+  jsearch:()=>{A.jfq=A.jq.trim()},
+  jvis:()=>{const j=D.jobs.find(o=>o.id===+v);j.show=!j.show;stamp('취업',j.co+' '+(j.show?'노출':'숨김'));setTimeout(()=>toast('atoast',j.show?'학생 앱에 다시 노출됩니다':'학생 앱에서 숨겨집니다'),0)},
+  svis:()=>{const s=D.sch.find(o=>o.id===+v);s.show=!s.show;stamp('장학',s.name+' '+(s.show?'노출':'숨김'))},
+  newsch:()=>{A.page='form';A.err=[];A.form={name:'',where:'교내',cat:'',how:'',grade:'전체',tel:'',amt:'',start:T,end:'2026-12-23'};S._keepTopA=false},
+  save:()=>{const f=A.form,miss=['name','cat','how','amt'].filter(k=>!String(f[k]).trim());if(miss.length){A.err=miss;setTimeout(()=>toast('atoast','필수(*) 항목을 입력해 주세요'),0);return}
+   const id=Math.max(...D.sch.map(s=>s.id))+1;D.sch.push({id,name:f.name.trim(),where:f.where,cat:f.cat,how:f.how,amt:f.amt.trim(),start:f.how==='자동'?undefined:f.start,end:f.how==='자동'?undefined:f.end,show:true});
+   A.newId=id;u.newId=id;A.page='sch';A.form=null;stamp('장학',f.name.trim()+' 등록');S._keepTopA=false;setTimeout(()=>toast('atoast','등록 완료 · 학생 앱에 곧 반영됩니다'),0)}
+ };
+ if(act[a]&&act[a]()===1)return;
+ render();
+});
+app.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='u-q'){S.u.q=t.value;const L=$('u-slist');if(L)L.innerHTML=schList()}
+ else if(t.id==='u-bq')S.u.bq=t.value;
+ else if(t.id==='a-jq')S.a.jq=t.value;
+ else if(t.dataset.f&&S.a.form){S.a.form[t.dataset.f]=t.value;S.a.err=S.a.err.filter(k=>k!==t.dataset.f)}
+});
+app.addEventListener('submit',e=>{
+ if(e.target.id!=='u-botf')return;e.preventDefault();const q=S.u.bq.trim();if(!q)return;
+ S.u.chat.push({me:true,html:esc(q)},{me:false,html:botAnswer(q)});S.u.bq='';render();const m=$('u-msgs');if(m)m.scrollTop=m.scrollHeight;
+});
+
+/* ── 시연 엔진: 화살표 커서가 이동·클릭·입력 ── */
+class Stop{}
+let run=0,fast=false,paused=false,speed=1,done=0,auto=false,busy=false;
+const scale=()=>parseFloat((app.style.transform.match(/scale\(([\d.]+)\)/)||[0,1])[1]);
+function fit(){const k=Math.min(stage.clientWidth/1640,stage.clientHeight/880)*0.98;app.style.transform='scale('+k+')'}
+addEventListener('resize',fit);
+function wait(ms,id){return new Promise((res,rej)=>{let left=ms*speed;const tick=()=>{if(id!==run)return rej(new Stop);if(paused)return setTimeout(tick,100);if(left<=0)return res();left-=50;setTimeout(tick,50)};tick()})}
+const sleep=(ms,id)=>fast?Promise.resolve():wait(ms,id);
+const q=s=>app.querySelector(s);
+function reveal(el){const p=el.closest('.uscr,.acont,.msgs');if(!p)return;const k=scale(),pr=p.getBoundingClientRect(),r=el.getBoundingClientRect();
+ const padTop=p.classList.contains('uscr')?70:10,padBot=p.classList.contains('uscr')?20:60;
+ if(r.top<pr.top+padTop*k||r.bottom>pr.bottom-padBot*k)p.scrollTop+=(r.top-pr.top)/k-Math.min(140,p.clientHeight/4)}
+async function move(el,id){if(!el)return;reveal(el);const a=app.getBoundingClientRect(),r=el.getBoundingClientRect(),k=scale();cur.classList.toggle('fast',fast);cur.style.left=((r.left-a.left+Math.min(r.width/2,90))/k-4)+'px';cur.style.top=((r.top-a.top+r.height/2)/k-2)+'px';await sleep(750,id)}
+async function click(sel,id){const el=typeof sel==='string'?q(sel):sel;if(!el)return;await move(el,id);if(!fast){cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click')}await sleep(200,id);el.click();await sleep(600,id)}
+async function hl(sel,ms,id){const els=typeof sel==='string'?[...app.querySelectorAll(sel)]:[sel];if(!els.length||!els[0]||fast)return;await move(els[0],id);els.forEach(e=>e.classList.add('hl'));try{await sleep(ms,id)}finally{els.forEach(e=>e.classList.remove('hl'))}}
+async function type(sel,text,id){let el=q(sel);if(!el)return;await click(el,id);el=q(sel);el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));
+ for(const ch of text){el=q(sel);el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await sleep(75,id)}await sleep(300,id)}
+async function pick(ddId,val,id){await click(`#${ddId}>button`,id);await click(`#${ddId} li[data-v="${val}"]`,id)}
+async function submitBot(id){const f=q('#u-botf');await move(q('#u-bsend'),id);if(!fast){cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click')}f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await sleep(700,id)}
+
+const STEPS=[
+ {g:'학생 앱',t:'두 앱 한눈에',d:'왼쪽은 학생이 쓰는 휴대폰 앱, 오른쪽은 담당자가 쓰는 관리자 앱입니다. 두 앱은 같은 서버와 같은 데이터를 함께 씁니다.',run:async id=>{await hl('#U',1400,id);await hl('#A',1400,id)}},
+ {t:'오늘의 꿀혜택',d:'학생은 주소로 접속만 하면 됩니다. 지금 신청 가능한 장학금·채용공고 수와 마감이 가까운 혜택이 첫 화면 카드로 나옵니다.',run:async id=>{await hl('#u-hero',1600,id);await hl('#u-feed',1600,id)}},
+ {t:'취업 맞춤 정보',d:'취업 탭에서 관심 분야·학년·지역 세 가지만 고르고 ‘맞춤 정보 보기’를 누르면 조건에 맞는 공고와 학년별 체크리스트가 나옵니다.',run:async id=>{await click('#ut-job',id);await pick('u-jf','보건·간호',id);await pick('u-jg','2학년',id);await pick('u-jr','경기 안산',id);await click('[data-a="jshow"]',id);await hl('#u-jres',1800,id)}},
+ {t:'장학 메뉴판',d:'장학금 탭은 지금 신청 중인 공고를 D-day와 함께 맨 위에 보여 주고, 조건·금액을 메뉴판처럼 비교하게 합니다.',run:async id=>{await click('#ut-sch',id);await hl('#u-open',1700,id)}},
+ {t:'3초 장학 진단',d:'‘내 상황에 맞는 장학금 찾기’에서 해당하는 상황을 고르면 받을 수 있는 장학금과 신청 여부가 바로 나옵니다.',run:async id=>{await click('#u-diag',id);await click('[data-a="dsel"][data-v="일하면서 받고 싶어요"]',id);await hl('#u-dres',1700,id)}},
+ {t:'장학 검색',d:'전체 장학 메뉴에서 ‘성적’처럼 검색하면 장학명·대상으로 바로 걸러집니다. 신청해야 받는 장학과 자동으로 받는 장학도 나눠 볼 수 있습니다.',run:async id=>{await type('#u-q','성적',id);await hl('#u-slist',1500,id)}},
+ {t:'동아리',d:'동아리 탭에서 분야를 고르면 모집 상태와 회원 수가 보입니다. 신규 개설과 재등록 신청도 앱에서 합니다.',run:async id=>{await click('#ut-club',id);await click('[data-a="club"][data-v="봉사"]',id);await hl('#u-clist',1500,id)}},
+ {t:'식당',d:'식당 탭은 식당·코너별 메뉴와 가격, 오늘의 추천 메뉴를 보여 줍니다. 좋아요로 인기 메뉴도 알 수 있습니다.',run:async id=>{await click('#ut-dining',id);await click('[data-a="corner"][data-v="3"]',id);await hl('#u-rec',1400,id);await click('[data-a="like"]',id)}},
+ {t:'AU 도우미',d:'막히면 AU 도우미에게 물어봅니다. 질문에 맞는 정보를 찾아 출처와 함께 안내합니다.',run:async id=>{await click('#u-fab',id);await type('#u-bq','근로장학금 언제 신청해?',id);await submitBot(id);await hl('#u-msgs .m:last-child',1800,id)}},
+ {g:'관리자 앱',t:'관리자 대시보드',d:'이제 관리자 앱입니다. 채용공고·장학금·동아리·학생회·식단 현황을 숫자로 보고, 마감 임박 공고와 최근 수정 항목을 확인합니다.',run:async id=>{await click('#u-fab',id);await click('#am-dash',id);await hl('#a-stats',1800,id);await hl('#a-log',1300,id)}},
+ {t:'채용공고 관리',d:'취업 관리에서 ‘간호’로 검색해 공고를 찾고, 노출을 누르면 학생 앱에서 숨기거나 다시 보이게 할 수 있습니다.',run:async id=>{await click('#am-jobs',id);await type('#a-jq','간호',id);await click('#a-jgo',id);await hl('#a-jtbl',1400,id);await click('#a-j1 .vis',id);await sleep(900,id);await click('#a-j1 .vis',id)}},
+ {t:'장학금 등록',d:'장학 관리에서 등록 양식을 열고 필수(*) 항목을 채운 뒤 ‘등록하기’를 누릅니다. 입력값은 시연용 가상 값입니다.',run:async id=>{await click('#am-sch',id);await click('#a-newsch',id);await type('#f-name','[시연] 겨울방학 교내 근로장학금',id);await pick('f-cat','근로',id);await pick('f-how','신청',id);await type('#f-amt','근로 시간만큼 시급 지급',id);await hl('#f-end',900,id);await click('#f-save',id);await hl('#a-newrow',1600,id)}},
+ {g:'반영',t:'학생 앱에 반영',d:'관리자가 저장하면 학생 앱은 화면 이동이나 약 30초 간격 자동 갱신 때 새 내용을 불러옵니다. 장학금 탭과 첫 화면에 방금 등록한 장학금이 나타납니다.',run:async id=>{await hl('#u-sync',1400,id);await click('#ut-sch',id);await hl('#u-newsch',1700,id);await click('#ut-today',id);await hl('#u-hero',1200,id);await hl('#u-newfeed',1500,id)}},
+ {t:'정리',d:'학생은 앱 하나로 오늘 필요한 혜택을 보고, 담당자는 관리자 앱 한 곳에서 등록·수정합니다. 같은 데이터를 쓰기 때문에 학생이 찾지 않아도 혜택이 먼저 보입니다.',run:async id=>{await hl('#U',1300,id);await hl('#A',1300,id)}}
+];
+$('steps').innerHTML=STEPS.map((s,i)=>(s.g?`<li class="g">${s.g}</li>`:'')+`<li data-i="${i}"><b>${i+1}</b>${s.t}</li>`).join('');
+const stepLis=()=>[...$('steps').querySelectorAll('li[data-i]')];
+function mark(on){stepLis().forEach((li,i)=>{li.className=i===on?'on':i<done?'done':''});const o=stepLis()[on];if(o&&o.scrollIntoView)try{o.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}}
+function caption(i){const s=STEPS[i];$('capNo').textContent='STEP '+(i+1)+' / '+STEPS.length;$('capT1').textContent=s.t;$('capT2').textContent=s.d}
+function updPause(){$('bPause').textContent=paused?'▶ 계속':'⏸ 일시정지'}
+async function replay(n){run++;const id=run;paused=false;updPause();initState();S._keepTop=S._keepTopA=false;render();fast=true;done=0;
+ try{for(let k=0;k<n;k++){await STEPS[k].run(id);done=k+1}}catch(e){}fast=false;cur.classList.add('fast');return id}
+async function go(from,continuous){
+ $('startOv').hidden=true;const id=await replay(from);busy=true;auto=continuous;$('bPlay').disabled=continuous;
+ try{for(let i=from;i<STEPS.length;i++){caption(i);mark(i);await STEPS[i].run(id);done=i+1;mark(-1);if(!continuous)break;await sleep(700,id)}
+  if(done>=STEPS.length){$('capNo').textContent='완료';$('capT1').textContent='시연이 끝났습니다';$('capT2').textContent='단계를 눌러 다시 보거나, 두 앱을 직접 눌러 확인할 수 있습니다.';cur.style.left='-60px';cur.style.top='-60px'}
+ }catch(e){if(!(e instanceof Stop)){console.error(e);$('capT1').textContent='시연이 중간에 멈췄습니다';$('capT2').textContent='‘처음으로’를 누른 뒤 다시 시작해 주세요.'}}
+ finally{if(id===run){busy=false;auto=false;$('bPlay').disabled=false}}
+}
+let startFrom=0;
+function reset(){run++;busy=false;auto=false;paused=false;updPause();done=0;initState();S._keepTop=S._keepTopA=false;render();mark(-1);$('capNo').textContent='준비';$('capT1').textContent='학생 앱과 관리자 앱이 준비되었습니다';$('capT2').textContent='‘시연 시작’을 누르면 화살표가 두 앱을 직접 클릭하며 진행합니다. 화면의 이름·공고·숫자는 모두 가상입니다.';cur.style.left='-60px';cur.style.top='-60px';$('startOv').hidden=false;$('bPlay').disabled=false;$('bPlay2').textContent='▶ 시연 시작';$('startTxt').textContent='학생 앱 둘러보기 → 관리자 앱에서 관리·등록 → 학생 앱에 반영';startFrom=0}
+$('bPlay').onclick=()=>go(done>=STEPS.length?0:done,true);
+$('bPlay2').onclick=()=>go(startFrom,true);
+$('bReset').onclick=reset;
+$('bPause').onclick=()=>{if(!busy)return;paused=!paused;updPause()};
+$('speed').onchange=e=>{speed=parseFloat(e.target.value)||1};
+$('steps').onclick=e=>{const li=e.target.closest('li[data-i]');if(!li)return;go(+li.dataset.i,false)};
+addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();if(busy&&!auto)return;go(Math.min(done,STEPS.length-1),false)}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(Math.max(0,done-1),false)}
+ else if(e.key===' '){e.preventDefault();if(busy){paused=!paused;updPause()}else go(done>=STEPS.length?0:done,true)}
+ else if(e.key==='Home'){e.preventDefault();reset()}
+});
+let x0=null;stage.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)<60)return;if(d<0){if(!(busy&&!auto))go(Math.min(done,STEPS.length-1),false)}else go(Math.max(0,done-1),false)},{passive:true});
+
+initState();S._keepTop=S._keepTopA=false;render();fit();
+const NAMED={user:2,admin:10,sync:13};
+const h=(location.hash||'').slice(1),m=h.match(/step-?(\d+)/),n0=m?+m[1]:NAMED[h];
+if(n0){const n=Math.min(STEPS.length,Math.max(1,n0))-1;startFrom=n;replay(n).then(()=>{caption(n);mark(n);$('capNo').textContent='STEP '+(n+1)+'부터';$('startTxt').textContent=(n+1)+'단계 「'+STEPS[n].t+'」부터 시연합니다';$('bPlay2').textContent='▶ 이 단계부터 시연'})}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>떠먹AU 앱 발표자료</title>
+<meta name="claude:search" content="안산대학교 학생지원 일원화 시스템 떠먹AU의 학생 앱과 관리자 앱을 소개하는 16:9 웹 슬라이드 발표자료입니다. 앱 화면 캡처와 함께 구조, 탭별 기능, 관리자 등록과 반영 흐름을 설명하고 시연 열기 버튼으로 화살표 커서 자동 시연을 엽니다. 버튼·방향키·터치로 넘기며 발표 메모, 전체 화면, 편집 모드를 쓸 수 있는 대학 사례 발표 형식입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap">
+<style>
+/* VOICE work: 개발업체에 보내는 작업지시서
+   IDEA 참고 사이트와 같은 웹 슬라이드(1280×720, 확대·축소, 메모·전체화면·편집)
+   PICTURE 각 장의 화면 목업과 표가 곧 그림
+   COLOUR 흰~라벤더 그라데이션 바탕, 네이비 #173460, 강조 레드 #C8372D, 청록 #14a08f
+   TYPE Noto Sans KR 900/300 + 400
+   LAYOUT 무대 중앙에 슬라이드 한 장, 좌하단 내비게이션, 하단 진행 막대 */
+:root{color-scheme:dark;--navy:#173460;--blue:#2c4a75;--sky:#eef2fc;--ink:#1b2740;--mut:#6b7a94;--line:#d4dbec;--bg:#f3f6fd;--teal:#14a08f;--red:#C8372D;--redbg:#FDF1EF}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;word-break:keep-all}
+html,body{height:100%;margin:0;background:#0b1220;font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
+#stage{position:fixed;inset:0;overflow:hidden}
+.slide{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;background:linear-gradient(135deg,#fff 0%,#f6f8fe 55%,#e8eeff 100%);padding:40px 64px 50px;display:none;flex-direction:column;transform-origin:center;overflow:hidden}
+.slide.on{display:flex}
+.slide>*{position:relative;z-index:1}
+.slide>.dz{position:absolute;z-index:0;pointer-events:none;display:block}
+.dz.d1{right:-180px;top:-240px;width:560px;height:560px;background:linear-gradient(160deg,rgba(178,195,238,.45),rgba(232,238,255,0) 70%);transform:rotate(38deg)}
+.dz.d2{left:-260px;bottom:-330px;width:620px;height:620px;background:linear-gradient(20deg,rgba(185,201,240,.38),rgba(232,238,255,0) 65%);transform:rotate(30deg)}
+.slide>.en,.slide>.pg,.slide>.pgb{position:absolute}
+.en{right:46px;top:28px;text-align:right;z-index:2}.en b{display:block;font-size:13px;letter-spacing:.16em;color:var(--navy);font-weight:800}.en span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.pg{right:30px;bottom:18px;font-size:15px;color:var(--navy);font-weight:800;z-index:2}
+.pgb{right:0;bottom:14px;width:10px;height:30px;background:var(--navy);z-index:2}
+p{margin:0}
+.part{font-size:16px;font-weight:800;color:var(--blue);margin:4px 0 0}
+h2.t{font-size:36px;font-weight:900;margin:4px 0 20px;color:var(--navy);letter-spacing:-.8px;line-height:1.2;padding-right:220px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.foot{font-size:16px;color:var(--mut);line-height:1.5}
+.red{color:var(--red)}
+/* 표지 */
+.slide.cv{padding:60px 90px}
+.cv::after{content:"ANSAN UNIVERSITY · STUDENT SUPPORT TEAM";position:absolute;left:38px;top:60px;writing-mode:vertical-rl;font-size:11px;letter-spacing:.24em;color:var(--mut)}
+.cv .pgb{bottom:90px;height:110px;width:14px}
+.cover{flex:1;display:flex;flex-direction:column;justify-content:center}
+.cover .ey{font-size:17px;letter-spacing:.04em;color:var(--mut);font-weight:700}
+.cover h1{font-weight:300;color:var(--navy);font-size:60px;letter-spacing:-1.5px;line-height:1.15;margin:14px 0 18px}
+.cover h1 em{display:block;font-style:normal;font-weight:900;font-size:80px}
+.cover .sub{color:var(--mut);font-size:22px;font-weight:600}.cover .sub b{color:var(--red)}
+.cbar{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;width:max-content;gap:0;margin-top:42px;background:#fff;box-shadow:0 6px 20px rgba(23,52,96,.09)}
+.cbar div{padding:14px 26px;border-left:1px solid var(--line)}.cbar div:first-child{border-left:none}
+.cbar b{display:block;font-size:13px;color:var(--mut);font-weight:700}.cbar span{font-size:19px;font-weight:700;color:var(--navy);white-space:nowrap}
+/* 목차 */
+.agenda{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.agenda div{background:#fff;border-radius:2px;box-shadow:0 6px 20px rgba(23,52,96,.09);padding:26px 22px;position:relative}
+.agenda b{display:inline-block;background:var(--navy);color:#fff;font-size:24px;padding:6px 12px;font-weight:900}
+.agenda h3{margin:16px 0 8px;font-size:24px;color:var(--navy)}.agenda p{font-size:17px;color:#33405A;line-height:1.5}
+.agenda i{position:absolute;right:16px;top:22px;font-style:normal;font-weight:800;color:var(--navy);background:var(--sky);padding:4px 12px;font-size:14px}
+/* 카드 */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.card{background:#fff;border-radius:2px;box-shadow:0 6px 20px rgba(23,52,96,.09);padding:0 0 20px}
+.card h3{background:var(--navy);color:#fff;margin:0 0 14px;padding:12px 22px;font-size:21px}
+.card h3 small{font-size:14px;font-weight:700;color:#ffb4a8;margin-right:8px}
+.card p{padding:0 22px;font-size:19px;line-height:1.55;color:#33405A}
+.tip{background:var(--sky);border-left:8px solid var(--navy);border-radius:2px;padding:16px 22px;font-size:19px;line-height:1.5}
+.lead{background:var(--navy);color:#fff;padding:24px 30px;border-radius:2px}.lead small{display:block;font-size:15px;color:#b9c9ee;font-weight:700;margin-bottom:6px}.lead b{font-size:28px;line-height:1.4}
+/* 메뉴 트리 */
+.tree{background:#fff;box-shadow:0 6px 18px rgba(23,52,96,.09);border-radius:2px;overflow:hidden}
+.tree .hd{font-size:16px;font-weight:800;color:#fff;padding:10px 20px}
+.tree .top{font-size:19px;font-weight:700;color:#fff;background:#4a4a4a;padding:12px 20px}
+.tree .grp{font-size:16px;color:#8a93a3;background:#efefef;padding:9px 20px;border-bottom:1px solid #dadde2}
+.tree .grp.b{color:#333a45;font-weight:800}
+.tree .it{font-size:16px;color:#333a45;padding:9px 20px 9px 40px}
+.tree .new{font-weight:800;color:var(--red);background:var(--redbg);outline:3px solid var(--red);outline-offset:-3px}
+.tree .blank{color:transparent}
+.arrow{font-size:46px;color:var(--navy);font-weight:900;text-align:center}
+/* 화면 목업 */
+.mock{background:#fff;box-shadow:0 8px 24px rgba(14,42,107,.13);border:1px solid #dfe5f3;border-radius:8px;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.crumb{font-size:13px;color:var(--mut)}
+.mtitle{font-size:21px;font-weight:800;color:var(--ink);border-bottom:2px solid var(--blue);padding-bottom:8px}
+.qbar{display:flex;gap:12px;align-items:center;background:#eef2f8;padding:12px 16px;border-radius:6px;font-size:16px;flex-wrap:wrap}
+.sel{background:#fff;border:2px solid var(--red);padding:4px 14px;border-radius:5px;font-weight:700}
+.bt{font-weight:800;color:#fff;background:var(--blue);padding:5px 16px;border-radius:5px;font-size:15px;white-space:nowrap}
+.bt.g{background:#2e7d4f}.bt.k{background:#5a6372}.bt.o{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.dd{border:1px solid #b9c0cc;padding:4px 12px;border-radius:5px;font-size:15px;white-space:nowrap}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:15px;flex:none}
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rp div{border:2px solid var(--red);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rp h4{margin:0;font-size:18px;display:flex;gap:10px;align-items:center}.rp p{font-size:15px;color:#4a5363}
+.req{display:flex;flex-direction:column;gap:14px}
+.req p{font-size:17px;line-height:1.5;color:#33405A;padding-left:14px;border-left:5px solid var(--navy)}.req p b{color:var(--red)}
+/* 표 */
+table.tb{width:100%;border-collapse:collapse;font-size:17px;background:#fff}
+.tb th{background:var(--navy);color:#fff;padding:10px 12px;text-align:left}
+.tb td{border-bottom:1px solid var(--line);padding:10px 12px;line-height:1.45;vertical-align:top}
+.tb td:first-child{font-weight:800;white-space:nowrap;color:var(--red)}
+table.rt{width:100%;border-collapse:collapse;font-size:14.5px;text-align:center}
+.rt th{background:#e4e9f2;padding:7px 4px;font-weight:800;white-space:nowrap}.rt td{padding:7px 4px;border-bottom:1px solid #e3e7f0;white-space:nowrap}
+.rt tr.hl td{background:var(--redbg)}.rt td.r{color:var(--red);font-weight:900}.rt tr.sum td{background:#eef2f8;font-weight:800}
+.mhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mhead strong{font-size:18px;margin-right:auto}
+.notes3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:20px}
+.notes3 p,.side p{font-size:16px;line-height:1.5;color:#4a5363}.notes3 b,.side b{color:var(--ink)}
+.duo{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+/* 처리 흐름 */
+.flow{display:grid;grid-template-columns:repeat(5,1fr)}
+.st{background:#e6ecfa;padding:16px 14px 16px 34px;min-height:160px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%);margin-right:-10px}
+.st:first-child{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);padding-left:18px}
+.st em{font-style:normal;font-size:14px;font-weight:800;color:var(--mut)}.st b{display:block;font-size:20px;color:var(--navy);margin:2px 0 6px}.st p{font-size:15px;line-height:1.45;padding-right:20px;color:#33405A}
+.st.hl{background:var(--navy)}.st.hl *{color:#fff}.st.hl em{color:#ffb4a8}
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.chk div{background:#fff;box-shadow:0 6px 18px rgba(23,52,96,.07);border-radius:2px;padding:14px 16px 14px 52px;position:relative}
+.chk div::before{content:"✓";position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px}
+.chk b{font-size:18px;color:var(--navy)}.chk p{font-size:15px;line-height:1.45;color:#33405A;margin-top:3px}
+/* 체크사항 */
+.ck{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.ck div{background:#fff;box-shadow:0 6px 18px rgba(23,52,96,.09);border-top:6px solid var(--navy);padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.ck i{font-style:normal;font-size:30px;font-weight:900;color:var(--navy);line-height:1}
+.ck span{font-size:15px;font-weight:700;color:var(--mut)}.ck b{font-size:19px;line-height:1.4;color:var(--ink)}
+.contact{display:flex;gap:0;background:var(--navy);color:#fff;margin-top:6px}
+.contact div{padding:16px 26px;border-left:1px solid #2f4f80}.contact div:first-child{border-left:none}
+.contact small{display:block;font-size:13px;color:#b9c9ee;font-weight:700}.contact b{font-size:20px;white-space:nowrap}
+a.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:8px 14px;border-radius:3px;white-space:nowrap}a.btn:hover{filter:brightness(1.15)}a.btn:focus-visible{outline:3px solid #F5B53D;outline-offset:2px}
+.dl{display:flex;gap:10px;align-items:center}
+/* 떠먹AU 추가 */
+a.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);padding:6px 12px}
+.cvlogo{position:absolute!important;right:110px;top:150px;width:330px;height:330px;opacity:.95;z-index:1}
+.mascot{position:absolute!important;right:150px;bottom:60px;width:150px;height:150px;z-index:1;animation:bob 1.6s ease-in-out infinite alternate}
+.mascot.r{right:70px;bottom:120px;width:120px;height:120px}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+.cv .cover{max-width:760px}
+.cover h1{font-size:46px}.cover h1 em{color:#FF6B10;font-size:92px}
+.shot{display:flex;gap:40px;align-items:center;justify-content:space-between}
+.shot.two{gap:24px}.shot.short{align-items:center;gap:28px}
+.txtcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.txtcol.narrow{flex:0 0 360px}
+.ph{flex:none;width:262px;height:524px;border:9px solid #1b2740;border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(23,52,96,.25)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot.two .ph{width:220px;height:440px}
+.wn{flex:none;border:2px solid #c9d3e6;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(23,52,96,.2)}
+.wn .wb{display:flex;align-items:center;gap:6px;height:26px;background:#e8eef7;padding:0 10px;font-size:12px;color:#5b6b85;margin:0}
+.wn .wb i{width:9px;height:9px;border-radius:50%;background:#c2cfe0;display:block}.wn .wb span{margin-left:6px}
+.wn img{display:block;width:100%;aspect-ratio:1440/900;object-fit:cover;object-position:top left}
+ul.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.pts li{font-size:19px;line-height:1.45;color:#33405A;padding-left:22px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:50%;background:#FF6B10}
+ul.pts b{color:var(--navy)}
+.lead b{font-size:23px}
+.g3.tight{gap:12px}.g3.tight .card h3{font-size:17px;padding:10px 14px}.g3.tight .card p{font-size:15px;padding:0 14px}.g3.tight .card{padding-bottom:12px}
+.txtcol .card{padding-bottom:12px}.txtcol .card h3{font-size:18px;padding:10px 18px;margin-bottom:8px}.txtcol .card p{font-size:16px;padding:0 18px}
+.steps3{display:flex;gap:8px;align-items:center}
+.steps3 div{background:#fff;box-shadow:0 4px 14px rgba(23,52,96,.1);padding:12px 14px;font-size:17px;font-weight:800;color:var(--navy);display:flex;gap:8px;align-items:center}
+.steps3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px}
+.steps3 .go{background:#FF6B10;color:#fff}
+.arch{display:grid;grid-template-columns:1fr 120px 1fr 150px 1fr;align-items:center}
+.node{background:#fff;box-shadow:0 6px 20px rgba(23,52,96,.1);border-top:8px solid var(--navy);padding:18px 22px}
+.node.or{border-top-color:#FF6B10}.node.bl{border-top-color:#3B82F6}
+.node small{font-size:14px;font-weight:800;color:var(--mut)}.node b{display:block;font-size:24px;color:var(--navy);margin:4px 0}.node p{font-size:16px;line-height:1.5;color:#33405A}
+.link{text-align:center;font-size:40px;color:var(--navy);font-weight:900;line-height:1}.link span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.flow4{display:grid;grid-template-columns:repeat(4,1fr)}
+.flow4 .st{min-height:110px}
+.chain{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:22px;font-weight:900;color:var(--navy)}
+.chain span{background:#fff;box-shadow:0 4px 14px rgba(23,52,96,.1);padding:10px 16px;font-size:17px}
+.end .ck div{min-height:150px}
+/* 내비게이션 */
+#bar{position:fixed;left:0;bottom:0;height:5px;background:#3B82F6;transition:width .2s;z-index:5}
+#note{position:fixed;left:0;right:0;bottom:5px;background:rgba(10,16,30,.94);color:#e6ecf8;font-size:17px;line-height:1.5;padding:12px max(22px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));display:none;z-index:6}
+#note.on{display:block}#note b{color:#8fb4ff;margin-right:6px}
+#nav{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;gap:6px;opacity:.35;transition:opacity .2s;flex-wrap:wrap}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav button{appearance:none;border:1px solid rgba(23,52,96,.4);background:rgba(23,52,96,.85);color:#fff;font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;cursor:pointer}
+#nav button:hover{background:rgba(60,90,140,.95)}
+/* 편집 모드 */
+#etb{display:none;position:fixed;left:0;right:0;top:0;z-index:20;background:#173460;color:#fff;font:600 13px/1.4 "Noto Sans KR",sans-serif;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+body.editing #etb{display:flex}
+#etb .h{opacity:.75;font-weight:500;margin-right:auto;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etb button{appearance:none;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:6px;padding:6px 10px;font:700 12.5px "Noto Sans KR",sans-serif;cursor:pointer}
+#etb button.pri{background:#1ed2c6;border-color:#1ed2c6;color:#0b2340}
+#est{opacity:.85;min-width:110px}
+body.editing [data-eid]{outline:1px dashed rgba(23,52,96,.35);outline-offset:2px;cursor:text}
+body.editing [data-eid]:hover{outline:2px dashed #1ed2c6}
+body.editing [data-eid]:focus{outline:2px solid #1ed2c6;background:rgba(30,210,198,.07)}
+body.editing #stage{top:var(--etbh,46px)}
+body.editing #nav{display:none}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+@media print{#nav,#bar,#note,#etb{display:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide cv" data-note="안녕하세요, 학생성공처입니다. 오늘은 학생지원 일원화 시스템 떠먹AU를 학생이 쓰는 사용자 앱과 담당자가 쓰는 관리자 앱 중심으로 소개하고, 실제로 눌러 보는 시연까지 보여 드리겠습니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="cover">
+<p class="ey">학생지원 일원화 시스템 · 사용자 앱과 관리자 앱</p>
+<h1>찾지 마세요, 떠먹여 드릴게요<em>떠먹AU</em></h1>
+<p class="sub">학생은 <b>열어서 보기만</b>, 담당자는 <b>한 곳에서 관리</b></p>
+<div class="cbar">
+<div><b>발표</b><span>학생성공처</span></div>
+<div><b>서비스</b><span>ddumeokau.cloud</span></div>
+<div><b>운영</b><span>시범 운영 중</span></div>
+<div><b>기준일</b><span>2026. 12. 09.</span></div>
+</div>
+<p class="dl" style="margin-top:26px"><a class="btn" target="_blank" rel="noopener" href="demo.html">▶ 전체 시연 열기</a><a class="btn ghost" target="_blank" rel="noopener" href="https://ddumeokau.cloud/">운영 중인 앱 ↗</a></p>
+</div>
+<img class="cvlogo" src="img/logo.png" alt="안산대학교 로고">
+<img class="mascot" src="img/wave-a.png" alt="안산대 마스코트 안이">
+<span class="pg">01</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="발표는 네 부분입니다. 두 앱의 구조, 사용자 앱, 관리자 앱, 그리고 운영과 다음 단계 순서로 말씀드리고, 중간중간 시연 열기로 실제 화면을 보여 드립니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">Contents</p>
+<h2 class="t">목차</h2>
+<div class="body">
+<div class="agenda">
+<div><b>01</b><i>3쪽</i><h3>두 앱의 구조</h3><p>학생 앱 · 서버 · 관리자 앱이 같은 데이터를 쓰는 방식</p></div>
+<div><b>02</b><i>4~7쪽</i><h3>사용자 앱</h3><p>오늘의 꿀혜택, 취업, 장학 메뉴판, 동아리·식당·AU 도우미</p></div>
+<div><b>03</b><i>8~10쪽</i><h3>관리자 앱</h3><p>대시보드, 목록 관리, 등록하면 학생 앱에 반영</p></div>
+<div><b>04</b><i>11~12쪽</i><h3>운영과 다음 단계</h3><p>정보별 담당, 승인 흐름, 개선 방향</p></div>
+</div><p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html">▶ 전체 시연 열기</a><span class="foot">화살표가 두 앱을 직접 눌러 보여 줍니다 (가상 데이터)</span></p>
+</div>
+<span class="pg">02</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="학생 앱과 관리자 앱은 따로 있는 것처럼 보이지만 같은 서버와 같은 데이터베이스를 씁니다. 학생 앱은 조회만 하고, 관리자 앱에서 등록·수정·숨김을 합니다. 관리자가 노출한 정보만 보이고, 저장하면 약 30초 안에 학생 앱에 반영됩니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">01 두 앱의 구조</p>
+<h2 class="t">학생 앱과 관리자 앱은 같은 데이터를 씁니다</h2>
+<div class="body">
+<div class="arch">
+<div class="node or"><small>사용자 앱</small><b>학생 휴대폰 · PC</b><p>React · 조회 전용<br>오늘의 꿀혜택 · 5개 탭</p></div>
+<div class="link"><span>조회</span>⇄</div>
+<div class="node nv"><small>서버</small><b>Spring Boot</b><p>REST API · Java 21<br>MySQL 저장소 1개</p></div>
+<div class="link"><span>등록·수정·숨김</span>⇄</div>
+<div class="node bl"><small>관리자 앱</small><b>담당자 PC</b><p>React · #/admin<br>5개 영역 관리</p></div>
+</div>
+<div class="g3">
+<div class="card"><h3><small>원칙 ①</small>승인된 정보만</h3><p>관리자가 노출(게시)한 정보만 학생 앱에 보입니다</p></div>
+<div class="card"><h3><small>원칙 ②</small>약 30초 안에 반영</h3><p>저장하면 화면 이동·자동 갱신 때 학생 앱이 새 내용을 불러옵니다</p></div>
+<div class="card"><h3><small>원칙 ③</small>출처와 원문</h3><p>모든 안내에 출처를 표시하고 원문 공지로 연결합니다</p></div>
+</div><p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-1">▶ 시연 열기</a><span class="foot">두 앱을 나란히 놓고 시작합니다</span></p>
+</div>
+<span class="pg">03</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="학생은 주소로 접속만 하면 됩니다. 첫 화면 오늘의 꿀혜택에서 지금 신청 가능한 장학금과 채용공고 수, 마감이 가까운 혜택을 카드로 보여 줍니다. 오른쪽은 운영 중인 화면 캡처입니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">02 사용자 앱 ① 첫 화면</p>
+<h2 class="t">열자마자 오늘 쓸 수 있는 혜택이 보입니다</h2>
+<div class="body">
+<div class="shot">
+<div class="txtcol">
+<div class="lead"><small>오늘의 꿀혜택</small><b>“지금 신청 가능한 장학금 2개, 채용공고 9건이 기다려요”</b></div>
+<ul class="pts"><li><b>마감 임박</b> 장학금·채용공고를 D-day와 함께 카드로</li><li><b>천원의 아침밥</b>, 학생회 행사처럼 오늘 일정도 함께</li><li>하단 메뉴 <b>오늘 · 취업 · 장학금 · 동아리 · 학생회 · 식당</b></li><li>어느 화면에서든 <b>AU 도우미</b>에게 질문</li></ul>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-2">▶ 시연 열기</a></p>
+</div>
+<div class="ph"><img src="img/m_home.png" alt="떠먹AU 학생 앱 오늘의 꿀혜택 화면"></div>
+</div>
+</div>
+<span class="pg">04</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="취업 탭에서는 관심 분야, 학년, 희망 지역 세 가지만 고르면 조건에 맞는 공고와 학년별 체크리스트를 보여 줍니다. 대학일자리플러스센터 프로그램도 이어서 볼 수 있습니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">02 사용자 앱 ② 취업</p>
+<h2 class="t">세 가지만 고르면 맞춤 취업정보</h2>
+<div class="body">
+<div class="shot">
+<div class="txtcol">
+<div class="steps3"><div><i>1</i>관심 분야</div><div><i>2</i>학년</div><div><i>3</i>희망 지역</div><div class="go">맞춤 정보 보기</div></div>
+<ul class="pts"><li>조건에 맞는 <b>채용공고</b>와 마감 D-day</li><li>학년별 <b>체크리스트</b> (탐색 → 준비 → 지원)</li><li>나의 취업지원 <b>로드맵 5단계</b>로 진행 상황 표시</li><li>대학일자리플러스센터 <b>프로그램</b> 연결</li></ul>
+<p class="tip">실제 운영 시 학사정보 로그인으로 학과·학년을 자동 입력하는 방안을 검토 중입니다</p>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-3">▶ 시연 열기</a></p>
+</div>
+<div class="ph"><img src="img/m_recruitment.png" alt="학생 앱 취업 탭 화면"></div>
+</div>
+</div>
+<span class="pg">05</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="장학금 탭은 장학 메뉴판입니다. 지금 신청 중인 공고를 맨 위에 보여 주고, 3초 장학 진단으로 내 상황에 맞는 장학금을 찾고, 전체 메뉴에서 검색하거나 신청형과 자동 선발을 나눠 봅니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">02 사용자 앱 ③ 장학금</p>
+<h2 class="t">장학금을 식당 메뉴판처럼 비교합니다</h2>
+<div class="body">
+<div class="shot">
+<div class="txtcol">
+<div class="g3 tight">
+<div class="card"><h3>지금 신청 중</h3><p>신청 기간인 공고를 D-day와 함께 맨 위에</p></div>
+<div class="card"><h3>3초 장학 진단</h3><p>내 상황을 고르면 받을 수 있는 장학금</p></div>
+<div class="card"><h3>전체 메뉴</h3><p>검색 · 신청해야 받는 / 자동으로 받는</p></div>
+</div>
+<ul class="pts"><li>장학명을 누르면 <b>대상 · 기준 · 금액 · 신청방법</b></li><li>상세 기준은 <b>대학 홈페이지·한국장학재단 원문</b>으로 연결</li></ul>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-4">▶ 시연 열기</a></p>
+</div>
+<div class="ph"><img src="img/m_scholarship.png" alt="학생 앱 장학 메뉴판 화면"></div>
+</div>
+</div>
+<span class="pg">06</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="동아리 탭은 분야별 목록과 모집 상태를, 식당 탭은 코너별 메뉴와 오늘의 추천 메뉴를 보여 줍니다. 막히면 AU 도우미에게 물어보면 관련 정보를 출처와 함께 안내합니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">02 사용자 앱 ④ 동아리 · 식당 · AU 도우미</p>
+<h2 class="t">학생생활 정보도 같은 방식으로</h2>
+<div class="body">
+<div class="shot two">
+<div class="txtcol">
+<div class="card"><h3><small>동아리</small>분야별 목록 · 모집 상태</h3><p>회원 수와 모집중/마감을 한눈에, 신규 개설·재등록 신청</p></div>
+<div class="card"><h3><small>식당</small>코너별 메뉴 · 오늘의 추천</h3><p>식당·코너별 메뉴와 가격, 좋아요로 인기 메뉴 확인</p></div>
+<div class="card"><h3><small>AU 도우미</small>물어보면 찾아 줍니다</h3><p>“근로장학금 언제 신청해?” → 해당 장학과 기간을 출처와 함께</p></div>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-7">▶ 시연 열기</a></p>
+</div>
+<div class="ph"><img src="img/m_club.png" alt="학생 앱 동아리 탭 화면"></div><div class="ph"><img src="img/m_dining.png" alt="학생 앱 식당 탭 화면"></div>
+</div>
+</div>
+<span class="pg">07</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="관리자 앱 대시보드입니다. 채용공고, 장학금, 동아리, 학생회, 식단 현황을 숫자로 보여 주고, 마감 임박 공고와 최근 수정 항목도 함께 확인합니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">03 관리자 앱 ① 대시보드</p>
+<h2 class="t">노출 중인 정보를 한 화면에서 확인</h2>
+<div class="body">
+<div class="shot">
+<div class="txtcol narrow">
+<ul class="pts"><li>채용공고 <b>모집 중 7</b> / 전체 9</li><li>장학금 <b>신청 중 2</b> / 전체 66</li><li>동아리 <b>5</b> · 학생회 <b>3</b> · 식단 <b>159</b></li><li><b>마감 임박</b> 채용공고 (2주 이내)</li><li><b>최근 수정한 항목</b> 기록</li></ul>
+<p class="tip">숫자는 2026-12-09 시범 운영 기준입니다</p>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-10">▶ 시연 열기</a></p>
+</div>
+<div class="wn" style="width:720px"><p class="wb"><i></i><i></i><i></i><span>ddumeokau.cloud/#/admin</span></p><img src="img/a_dash.png" alt="관리자 대시보드 화면"></div>
+</div>
+</div>
+<span class="pg">08</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="취업 관리 같은 목록 화면에서는 검색과 필터 네 가지로 공고를 찾고, 모집 상태와 학생 앱 노출 여부를 확인합니다. 숨김을 누르면 학생 앱에서 바로 빠집니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">03 관리자 앱 ② 목록 관리</p>
+<h2 class="t">검색·필터로 찾고, 노출을 한 번에 관리</h2>
+<div class="body">
+<div class="shot">
+<div class="txtcol narrow">
+<ul class="pts"><li>기업명·직무·지역 <b>검색</b></li><li>직무 분야 · 고용 형태 · 모집 상태 · 노출 <b>필터 4종</b></li><li>마감일이 지나면 <b>상태 자동 ‘마감’</b></li><li><b>노출 / 숨김</b> 전환 · 선택 삭제</li></ul>
+<p class="tip">숨김 처리하면 학생 앱 API에서 바로 빠집니다</p>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-11">▶ 시연 열기</a></p>
+</div>
+<div class="wn" style="width:720px"><p class="wb"><i></i><i></i><i></i><span>ddumeokau.cloud/#/admin</span></p><img src="img/a_jobs.png" alt="관리자 취업 관리 목록 화면"></div>
+</div>
+</div>
+<span class="pg">09</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="새 정보는 등록 양식에서 필수 항목을 채우고 등록하기를 누르면 서버에 저장되고, 학생 앱은 화면 이동이나 약 30초 간격 자동 갱신 때 새 내용을 보여 줍니다. 시연에서 등록부터 반영까지 직접 보여 드리겠습니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">03 관리자 앱 ③ 등록 → 학생 반영</p>
+<h2 class="t">등록하기 한 번이면 학생 앱에 나타납니다</h2>
+<div class="body">
+<div class="flow4">
+<div class="st"><em>STEP 1</em><b>등록 양식</b><p>장학 관리 › ＋ 장학금 등록</p></div>
+<div class="st"><em>STEP 2</em><b>필수(*) 입력</b><p>장학금명·분류·선발 방식·금액·기간</p></div>
+<div class="st"><em>STEP 3</em><b>등록하기</b><p>서버 저장 · 목록에 NEW 표시</p></div>
+<div class="st hl"><em>STEP 4</em><b>학생 앱 반영</b><p>약 30초 안에 장학 메뉴판·첫 화면</p></div>
+</div>
+<div class="shot short">
+<div class="wn" style="width:560px"><p class="wb"><i></i><i></i><i></i><span>ddumeokau.cloud/#/admin</span></p><img src="img/a_new.png" alt="관리자 장학금 등록 양식 화면"></div>
+<div class="txtcol">
+<ul class="pts"><li>필수 항목이 비면 <b>등록되지 않고</b> 빈칸을 표시</li><li>수정은 같은 양식에서, 종료 공고는 <b>숨김</b></li><li>‘수정 → 학생 화면 확인’ <b>5개 영역 테스트 완료</b></li></ul>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html#step-12">▶ 등록 시연</a><a class="btn" target="_blank" rel="noopener" href="demo.html#step-13">▶ 반영 시연</a></p>
+</div>
+</div>
+</div>
+<span class="pg">10</span><i class="pgb"></i>
+</section>
+
+<section class="slide" data-note="정보는 한 부서가 모두 만들 수 없어서 영역별 담당을 나눴습니다. 담당 부서가 엑셀 양식으로 정리하면 관리자 앱에 등록하고, 승인해서 게시하고, 바뀌거나 끝나면 수정하거나 숨깁니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">04 운영 체계</p>
+<h2 class="t">정보별 담당을 나누고 승인 후 게시합니다</h2>
+<div class="body">
+<table class="tb">
+<tr><th style="width:15%">영역</th><th style="width:52%">정보 출처</th><th>담당</th></tr>
+<tr><td>취업</td><td>대학일자리플러스센터 · 고용24</td><td>대학일자리플러스센터</td></tr>
+<tr><td>장학금</td><td>대학 홈페이지 장학공지 · 한국장학재단 · AU-WINGS</td><td>학생성공처</td></tr>
+<tr><td>동아리</td><td>앱으로 받은 신청 데이터</td><td>학생성공처</td></tr>
+<tr><td>학생회</td><td>각 자치기구가 등록한 소식</td><td>자치기구</td></tr>
+<tr><td>식당</td><td>운영업체 주간 식단 · 단가 · 할인</td><td>업체 · 급식운영위원회</td></tr>
+</table>
+<div class="chain"><span>엑셀 양식(9개 시트)으로 수집</span>→<span>관리자 앱 등록</span>→<span>승인(게시)</span>→<span>변경·종료 시 수정·숨김</span></div>
+</div>
+<span class="pg">11</span><i class="pgb"></i>
+</section>
+
+<section class="slide end" data-note="앞으로 실제 데이터를 입력하고, 담당 부서별 계정과 권한을 나누고, 학생에게 배포해 만족도 조사로 계속 보완하겠습니다. 학생이 찾지 않아도 혜택이 먼저 보이는 학교를 만들겠습니다. 감사합니다.">
+<i class="dz d1"></i><i class="dz d2"></i>
+<div class="en"><b>ANSAN UNIVERSITY</b><span>학생성공처 · 떠먹AU</span></div>
+<p class="part">04 다음 단계</p>
+<h2 class="t">학생이 찾지 않아도, 혜택이 먼저 보이는 학교</h2>
+<div class="body">
+<div class="ck">
+<div><i>1</i><span>데이터</span><b>엑셀 양식으로 실제 데이터 입력</b></div>
+<div><i>2</i><span>관리자 앱</span><b>담당 부서별 계정·권한과 수정 이력</b></div>
+<div><i>3</i><span>사용자 앱</span><b>학사정보 로그인 맞춤 안내 검토</b></div>
+<div><i>4</i><span>저장</span><b>브라우저 저장 기능을 서버로 통합</b></div>
+<div><i>5</i><span>배포</span><b>학생 배포 후 만족도 조사·개선</b></div>
+</div>
+<div class="contact">
+<div><small>서비스</small><b>ddumeokau.cloud</b></div>
+<div><small>문의</small><b>학생성공처</b></div>
+<div><small>감사합니다</small><b>떠먹AU</b></div>
+</div>
+<p class="dl"><a class="btn" target="_blank" rel="noopener" href="demo.html">▶ 전체 시연 열기</a><span class="foot">학생 앱 → 관리자 앱 → 반영까지 14단계 · 키보드 ← → 로 한 단계씩</span></p>
+</div>
+<img class="mascot r" src="img/smile-s.png" alt="안산대 마스코트 산이">
+<span class="pg">12</span><i class="pgb"></i>
+</section>
+
+</div>
+<div id="nav"><button id="bh" type="button" aria-label="처음으로" title="처음으로(Home)">⌂</button><button id="bp" type="button" aria-label="이전">◀</button><button id="bn" type="button" aria-label="다음">▶</button><button id="bm" type="button">발표 메모(N)</button><button id="bf" type="button">전체 화면(F)</button><button id="be" type="button">✏️ 편집(E)</button></div>
+<div id="note"></div><div id="bar"></div>
+<div id="etb"><b>✏️ 편집 모드</b><span class="h">글자를 눌러 바로 수정 · 장 이동은 PageUp/PageDown · 이 브라우저에 자동 저장</span><span id="est"></span><button type="button" class="pri" id="esave">💾 HTML로 저장</button><button type="button" id="eundo1">↺ 이 장 되돌리기</button><button type="button" id="eundoall">↺ 전체 되돌리기</button><button type="button" id="eexit">편집 끝내기 (E)</button></div>
+<script>
+{
+const S=[...document.querySelectorAll('.slide')],nt=document.getElementById('note'),stage=document.getElementById('stage');
+let i=0;
+const editing=()=>document.body.classList.contains('editing');
+function fit(){const k=Math.min(stage.clientWidth/1280,stage.clientHeight/720)*0.985;S.forEach(e=>e.style.transform='scale('+k+')')}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((e,j)=>e.classList.toggle('on',j===i));document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';nt.innerHTML='<b>발표 메모</b>';nt.append(document.createTextNode(S[i].dataset.note||'(없음)'));try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function full(){try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{const k=e.key;if(editing()&&(e.target.isContentEditable||/INPUT|TEXTAREA/.test(e.target.tagName)))return;
+ if(k==='e'||k==='E'||k==='ㄷ'){e.preventDefault();setEdit(!editing());return}
+ if(editing()&&(k===' '||k==='Enter'||k==='Backspace'))return;
+ if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();go(i+1)}
+ else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(i-1)}
+ else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+ else if(k==='n'||k==='N'||k==='ㅜ')nt.classList.toggle('on');
+ else if(k==='f'||k==='F'||k==='ㄹ')full()});
+stage.addEventListener('click',e=>{if(e.target.closest('a')||editing())return;go(i+(e.clientX<innerWidth*0.3?-1:1))});
+document.getElementById('bh').onclick=()=>go(0);document.getElementById('bp').onclick=()=>go(i-1);document.getElementById('bn').onclick=()=>go(i+1);
+document.getElementById('bm').onclick=()=>nt.classList.toggle('on');document.getElementById('bf').onclick=full;
+let x0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(x0==null||editing())return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(i+(d<0?1:-1));x0=null},{passive:true});
+
+/* 편집 모드: 글자를 눌러 고치고, 이 브라우저에 자동 저장, 「HTML로 저장」으로 파일 받기 */
+const KEY='deckEdit:ddumeokau-apps:v1',orig={};let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const hasText=el=>[...el.childNodes].some(c=>c.nodeType===3&&c.nodeValue.trim());
+S.forEach((sl,k)=>{let n=0;(function walk(el){for(const c of el.children){if(c.matches('.pg,.pgb,.dz,script,style'))continue;if(hasText(c)){c.dataset.eid=k+'-'+(n++);continue}walk(c)}})(sl)});
+document.querySelectorAll('[data-eid]').forEach(el=>{const id=el.dataset.eid;orig[id]=el.innerHTML;if(store[id]!=null)el.innerHTML=store[id]});
+const stat=t=>{document.getElementById('est').textContent=t};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));stat('자동 저장됨 ('+new Date().toTimeString().slice(0,5)+')')}catch(e){stat('브라우저에 저장하지 못했습니다. 「HTML로 저장」을 눌러 파일로 받으세요')}}
+function setEdit(on){document.body.classList.toggle('editing',on);document.querySelectorAll('[data-eid]').forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')});if(!on&&document.activeElement)document.activeElement.blur();document.documentElement.style.setProperty('--etbh',(on?document.getElementById('etb').offsetHeight:0)+'px');fit();stat(Object.keys(store).length?'수정 '+Object.keys(store).length+'곳 반영 중':'')}
+let st;document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-eid]');if(!el||!editing())return;const id=el.dataset.eid;if(el.innerHTML===orig[id])delete store[id];else store[id]=el.innerHTML;clearTimeout(st);st=setTimeout(save,400)});
+document.addEventListener('paste',e=>{if(!editing()||!(e.target.closest&&e.target.closest('[data-eid]')))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+document.getElementById('be').onclick=e=>{e.stopPropagation();setEdit(true)};
+document.getElementById('eexit').onclick=()=>setEdit(false);
+function twice(btn,label,fn){let armed=false,t;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='한 번 더 누르면 되돌립니다';t=setTimeout(()=>{armed=false;btn.textContent=label},3000);return}clearTimeout(t);armed=false;btn.textContent=label;fn()}}
+twice(document.getElementById('eundo1'),'↺ 이 장 되돌리기',()=>{S[i].querySelectorAll('[data-eid]').forEach(el=>{const id=el.dataset.eid;el.innerHTML=orig[id];delete store[id]});save()});
+twice(document.getElementById('eundoall'),'↺ 전체 되돌리기',()=>{document.querySelectorAll('[data-eid]').forEach(el=>{el.innerHTML=orig[el.dataset.eid]});store={};try{localStorage.removeItem(KEY)}catch(e){}stat('원래대로 되돌렸습니다')});
+document.getElementById('esave').onclick=()=>{
+ const c=document.documentElement.cloneNode(true);c.querySelector('body').classList.remove('editing');
+ c.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+ c.querySelectorAll('[data-eid]').forEach(el=>el.removeAttribute('data-eid'));
+ c.querySelectorAll('.slide').forEach(sl=>{sl.style.transform='';sl.classList.remove('on')});
+ c.querySelector('#note').innerHTML='';c.querySelector('#note').classList.remove('on');c.querySelector('#bar').style.width='';c.querySelector('#est').textContent='';c.style.removeProperty('--etbh');
+ const d=new Date(),p=x=>String(x).padStart(2,'0'),name='떠먹AU_발표자료_수정본_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.html';
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+c.outerHTML],{type:'text/html;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);stat('저장 파일을 내려받았습니다: '+name)}catch(e){stat('이 화면에서는 파일로 내려받을 수 없습니다')}};
+fit();go((parseInt(location.hash.slice(1),10)||1)-1);
+}
+</script>
+</body>
+</html>
